@@ -230,6 +230,62 @@ export const GEN = {
     }
     return { map: tex(map), emissive: tex(em) };
   },
+  // Tower facade, one tile = 12 m wide x 4 floors (12.4 m): blue-grey stone plates in staggered courses,
+  // window groups framed by dark slate panels, black frames. kind 'balc' = glazed wall behind balconies.
+  facade(seed = 7, kind = 'stone') {
+    const S = 1024, r = rng(seed), px = S / 12, py = S / 12.4;
+    const map = canvas(S, S), em = canvas(S, S), m = map.getContext('2d'), e = em.getContext('2d');
+    e.fillStyle = '#000'; e.fillRect(0, 0, S, S);
+    const lit = (x, y, w, h) => { if (r() < 0.22) { const k = r(); e.fillStyle = k < 0.7 ? '#ffcf8a' : (k < 0.9 ? '#fff1d6' : '#cfe8ff'); e.globalAlpha = 0.45 + r() * 0.5; e.fillRect(x, y, w, h); e.globalAlpha = 1; } };
+    if (kind === 'balc') {
+      m.fillStyle = '#e9e8e4'; m.fillRect(0, 0, S, S);
+      for (let f = 0; f < 4; f++) {
+        const y0 = f * 3.1 * py;
+        for (let b = 0; b < 4; b++) {
+          const x = (b * 3 + 0.15) * px, w = 2.7 * px, y = y0 + 0.35 * py, h = 2.5 * py;
+          m.fillStyle = '#2b333b'; m.fillRect(x, y, w, h);
+          const gr = m.createLinearGradient(x, y, x + w, y + h); gr.addColorStop(0, 'rgba(160,190,215,0.35)'); gr.addColorStop(1, 'rgba(20,30,40,0)'); m.fillStyle = gr; m.fillRect(x, y, w, h);
+          m.fillStyle = '#16191c'; m.fillRect(x + w / 2 - 2, y, 4, h); m.fillRect(x, y, w, 4); m.fillRect(x, y + h - 4, w, 4);
+          lit(x, y, w, h);
+        }
+      }
+      return { map: tex(map), emissive: tex(em) };
+    }
+    // stone courses (0.6 m), plates 0.9-1.5 m, subtle tone shifts
+    for (let y = 0; y < S; y += 0.6 * py) {
+      let x = -r() * px;
+      while (x < S) {
+        const w = (0.9 + r() * 0.6) * px, v = r();
+        const c = v < 0.12 ? [150, 160, 166] : [170 + r() * 16, 178 + r() * 14, 182 + r() * 12];
+        m.fillStyle = `rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})`; m.fillRect(x, y, w, 0.6 * py);
+        // faint veining
+        m.strokeStyle = 'rgba(120,130,135,0.25)'; m.lineWidth = 1; m.beginPath(); m.moveTo(x + r() * w, y); m.lineTo(x + r() * w, y + 0.6 * py); m.stroke();
+        m.fillStyle = 'rgba(110,120,125,0.8)'; m.fillRect(x, y, 2, 0.6 * py);
+        x += w;
+      }
+      m.fillStyle = 'rgba(110,120,125,0.8)'; m.fillRect(0, y, S, 2);
+    }
+    // window groups: 3 bays per floor, alternating single and paired windows with slate surround
+    for (let f = 0; f < 4; f++) {
+      const y0 = f * 3.1 * py;
+      for (let b = 0; b < 3; b++) {
+        const pair = (b + f) % 3 === 1, cx = (b * 4 + 2) * px, ww = (pair ? 2.6 : 1.5) * px, wh = 1.75 * py;
+        const x = cx - ww / 2, y = y0 + 0.75 * py;
+        m.fillStyle = '#4e585f'; m.fillRect(x - 0.35 * px, y - 0.3 * py, ww + 0.7 * px, wh + 1.05 * py);
+        // slate panel joints
+        m.fillStyle = 'rgba(30,36,40,0.6)'; for (let k = 1; k < 3; k++) m.fillRect(x - 0.35 * px, y - 0.3 * py + k * (wh + 1.05 * py) / 3, ww + 0.7 * px, 2);
+        m.fillStyle = '#15191c'; m.fillRect(x, y, ww, wh);
+        m.fillStyle = '#26303a'; m.fillRect(x + 4, y + 4, ww - 8, wh - 8);
+        const gr = m.createLinearGradient(x, y, x, y + wh); gr.addColorStop(0, 'rgba(150,180,210,0.4)'); gr.addColorStop(1, 'rgba(30,40,50,0.1)'); m.fillStyle = gr; m.fillRect(x + 4, y + 4, ww - 8, wh - 8);
+        m.fillStyle = '#15191c'; m.fillRect(x + ww / 2 - 2, y, 4, wh); if (pair) { m.fillRect(x + ww / 4 - 2, y, 4, wh); m.fillRect(x + 3 * ww / 4 - 2, y, 4, wh); }
+        if (r() < 0.3) { m.fillStyle = '#2a2d30'; const sh = wh * (0.3 + r() * 0.6); m.fillRect(x + 4, y + 4, ww - 8, sh); for (let k = 0; k < sh; k += 5) { m.fillStyle = 'rgba(0,0,0,0.4)'; m.fillRect(x + 4, y + 4 + k, ww - 8, 1); } }
+        lit(x + 4, y + 4, ww - 8, wh - 8);
+        // small vent window in the stone between bays
+        if (b < 2 && r() < 0.5) { m.fillStyle = '#1b2025'; m.fillRect((b * 4 + 4) * px - 0.25 * px, y0 + 1.2 * py, 0.5 * px, 0.6 * py); }
+      }
+    }
+    return { map: tex(map), emissive: tex(em) };
+  },
   blueprint(polys, bounds) {
     const S = 2048, c = canvas(S, S), ctx = c.getContext('2d');
     const [x0, y0, x1, y1] = bounds, sc = S / Math.max(x1 - x0, y1 - y0);

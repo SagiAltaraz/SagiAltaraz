@@ -215,7 +215,7 @@ function setHour(h) {
   env.seaU.uDeep.value.setHex(P.zen).multiplyScalar(0.25).lerp(new THREE.Color(0.01, 0.1, 0.13), up ? 0.6 : 0.1);
   env.stars.material.opacity = P.stars;
   const night = clamp(P.lights, 0, 1);
-  env.cityMat.emissiveIntensity = night * 1.4; env.towerMat.emissiveIntensity = night * 1.1;
+  env.cityMat.emissiveIntensity = night * 1.4; env.towerMat.emissiveIntensity = night * 0.8;
   env.ground.material.color.setHex(up ? 0x8d8a80 : 0x22232a);
   applyLights();
   $('#hourVal').textContent = `${String(Math.floor(hour)).padStart(2, '0')}:${String(Math.floor((hour % 1) * 60)).padStart(2, '0')}`;
@@ -277,10 +277,19 @@ function enterTop() {
   orbit.target.copy(tgt);
   flyTo(new THREE.Vector3(WX(1320), 23, WZ(2400)), tgt, 2.0, () => { setMode('top'); orbit.enabled = true; orbit.update(); });
 }
+function enterExt() {
+  stopTour();
+  setMode('extfly'); setShell(false);
+  const tgt = new THREE.Vector3(8, -42, 4);
+  orbit.target.copy(tgt);
+  flyTo(new THREE.Vector3(-62, -58, 78), tgt, 2.6, () => { setMode('ext'); orbit.enabled = true; orbit.update(); });
+}
 function setMode(m) {
   mode = m;
   document.body.dataset.mode = m;
-  orbit.enabled = m === 'top';
+  orbit.enabled = m === 'top' || m === 'ext';
+  if (m === 'ext') Object.assign(orbit, { minDistance: 15, maxDistance: 260, maxPolarAngle: 1.95 });
+  else Object.assign(orbit, { minDistance: 6, maxDistance: 60, maxPolarAngle: 1.25 });
   for (const b of document.querySelectorAll('#dock [data-mode]')) b.classList.toggle('active', m.startsWith(b.dataset.mode));
   if (m !== 'walk' && document.pointerLockElement) document.exitPointerLock();
 }
@@ -585,6 +594,7 @@ $('#lightsAuto').onclick = () => { lightsOverride = null; applyLights(); };
 // ---------------- dock ----------------
 $('#btnWalk').onclick = () => { stopTour(); if (mode !== 'walk') enterWalk(player.x, player.y); };
 $('#btnTop').onclick = () => enterTop();
+$('#btnExt').onclick = () => enterExt();
 $('#btnTour').onclick = () => (mode === 'tour' ? $('#tourExit').onclick() : startTour(0));
 $('#btnGallery').onclick = () => openGallery();
 $('#btnFull').onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); } catch (_) {} };
@@ -705,7 +715,7 @@ function frame() {
   }
   if (mode === 'walk') updateWalk(dt);
   if (mode === 'tour') updateTour(dt);
-  if (mode === 'top') orbit.update();
+  if (mode === 'top' || mode === 'ext') { orbit.update(); if (mode === 'ext' && camera.position.y < -76.3) camera.position.y = -76.3; }
   if (!intro) shellScale = lerp(shellScale, shellTarget, 1 - Math.exp(-dt * 5));
   world.shell.scale.y = shellScale;
   // ambient animation

@@ -1,5 +1,9 @@
 // Gallery: stills rendered from the 3D model + the designer's original renders and site photos.
 window.GALLERY = [
+{"group": "הבניין מבחוץ", "title": "המגדל מהחצר", "src": "renders/ext-ground.jpg"},
+{"group": "הבניין מבחוץ", "title": "המגדל והפנטהאוז ממבט רחפן", "src": "renders/ext-drone.jpg"},
+{"group": "הבניין מבחוץ", "title": "הפנטהאוז והבריכה מלמעלה", "src": "renders/ext-roof.jpg"},
+{"group": "הבניין מבחוץ", "title": "המגדלים בלילה", "src": "renders/ext-night.jpg"},
 {"group": "הדמיות מהמודל · שקט חמים", "title": "מבט על – חתך הדירה", "src": "renders/designer-top.jpg"},
 {"group": "הדמיות מהמודל · שקט חמים", "title": "סלון", "src": "renders/designer-living.jpg"},
 {"group": "הדמיות מהמודל · שקט חמים", "title": "מטבח", "src": "renders/designer-kitchen.jpg"},

@@ -860,14 +860,107 @@ export function buildWorld(scene, M, opts = {}) {
 export function buildSurroundings(scene) {
   const env = {};
   const FLOOR_Y = -78;
-  // tower body beneath the apartment
-  const win = GEN.windows('#d9d4cc', '#5f7480', 101);
-  win.map.repeat.set(3, 8); win.emissive.repeat.set(3, 8);
-  const towerMat = new THREE.MeshStandardMaterial({ map: win.map, emissiveMap: win.emissive, emissive: 0xffffff, emissiveIntensity: 0, roughness: 0.7 });
+  // ---- the tower itself, after the site photos: blue-grey stone, slate-framed windows,
+  // a corner stack of white balcony slabs with black edges and glass rails, white fins, dark glass strips, black louvers
+  const facS = GEN.facade(7, 'stone'), facB = GEN.facade(8, 'balc');
+  const towerMats = [];
+  const faceMat = (src, w, h, ox = 0) => {
+    const map = src.map.clone(), em = src.emissive.clone(); map.needsUpdate = em.needsUpdate = true;
+    for (const t of [map, em]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(w / 12, h / 12.4); t.offset.set(ox, 0); }
+    const mt = new THREE.MeshStandardMaterial({ map, emissiveMap: em, emissive: 0xffffff, emissiveIntensity: 0, roughness: 0.78 });
+    towerMats.push(mt); return mt;
+  };
+  const white = new THREE.MeshStandardMaterial({ color: 0xf1efea, roughness: 0.6 });
+  const blackM = new THREE.MeshStandardMaterial({ color: 0x1d2024, roughness: 0.5, metalness: 0.3 });
+  const darkGlass = new THREE.MeshStandardMaterial({ color: 0x1f3550, roughness: 0.08, metalness: 0.6, envMapIntensity: 1.4 });
+  const railGlass = new THREE.MeshPhysicalMaterial({ color: 0xcfe3ea, transparent: true, opacity: 0.35, roughness: 0.05, depthWrite: false, side: THREE.DoubleSide });
   const slabTop = new THREE.MeshStandardMaterial({ color: 0x8e8a83, roughness: 0.95 });
-  const tower = new THREE.Mesh(new THREE.BoxGeometry(22, -FLOOR_Y - 0.36, 30), [towerMat, towerMat, slabTop, slabTop, towerMat, towerMat]);
-  tower.position.set(2.8, FLOOR_Y / 2 - 0.18, 1.0); tower.receiveShadow = true; scene.add(tower);
-  env.towerMat = towerMat;
+  const box = (g, m, x0, x1, y0, y1, z0, z1) => { const b = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), m); b.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); g.add(b); return b; };
+  const FH = 3.1;
+  function makeTower(cx, cz, W, D, top, crown) {
+    const g = new THREE.Group(); scene.add(g);
+    const x0 = cx - W / 2, x1 = cx + W / 2, z0 = cz - D / 2, z1 = cz + D / 2, Ht = top - FLOOR_Y;
+    const nF = Math.floor((Ht - 6) / FH);
+    // core with stone facades (order: +x, -x, +y, -y, +z, -z)
+    const core = new THREE.Mesh(new THREE.BoxGeometry(W, Ht, D), [faceMat(facS, D, Ht), faceMat(facS, D, Ht, 0.3), slabTop, slabTop, faceMat(facS, W, Ht, 0.6), faceMat(facS, W, Ht, 0.1)]);
+    core.position.set(cx, FLOOR_Y + Ht / 2, cz); g.add(core);
+    // glazed lobby band (double height) with white stone piers
+    box(g, darkGlass, x0 + 0.02, x1 - 0.02, FLOOR_Y, FLOOR_Y + 5.6, z0 - 0.04, z1 + 0.04);
+    box(g, darkGlass, x0 - 0.04, x1 + 0.04, FLOOR_Y, FLOOR_Y + 5.6, z0 + 0.02, z1 - 0.02);
+    for (let x = x0; x <= x1 + 0.01; x += W / 5) { box(g, white, x - 0.35, x + 0.35, FLOOR_Y, FLOOR_Y + 6, z1 - 0.2, z1 + 0.25); box(g, white, x - 0.35, x + 0.35, FLOOR_Y, FLOOR_Y + 6, z0 - 0.25, z0 + 0.2); }
+    box(g, white, x0 - 0.3, x1 + 0.3, FLOOR_Y + 5.6, FLOOR_Y + 6.2, z0 - 0.3, z1 + 0.3);
+    // corner balcony stack (south-west): glazed wall behind, L-shaped slabs per floor
+    const bw = Math.min(8, W * 0.36), bd = Math.min(9, D * 0.3), P = 2.1;
+    const gw = faceMat(facB, bw, Ht), gd = faceMat(facB, bd, Ht);
+    const pS = new THREE.Mesh(new THREE.PlaneGeometry(bw, Ht - 6), gw); pS.position.set(x0 + bw / 2, FLOOR_Y + 6 + (Ht - 6) / 2, z1 + 0.03); g.add(pS);
+    const pW = new THREE.Mesh(new THREE.PlaneGeometry(bd, Ht - 6), gd); pW.rotation.y = -Math.PI / 2; pW.position.set(x0 - 0.03, FLOOR_Y + 6 + (Ht - 6) / 2, z1 - bd / 2); g.add(pW);
+    const unit = new THREE.BoxGeometry(1, 1, 1);
+    const slabs = new THREE.InstancedMesh(unit, white, nF * 2), edges = new THREE.InstancedMesh(unit, blackM, nF * 2), rails = new THREE.InstancedMesh(unit, railGlass, nF * 2);
+    const m4 = new THREE.Matrix4(), q0 = new THREE.Quaternion(), V = (a, b, c) => new THREE.Vector3(a, b, c);
+    for (let i = 0; i < nF; i++) {
+      const y = FLOOR_Y + 6 + i * FH + 0.15;
+      m4.compose(V(x0 - P / 2 + (bw + P) / 2 - P / 2, y, z1 + P / 2), q0, V(bw + P, 0.24, P)); slabs.setMatrixAt(i * 2, m4);
+      m4.compose(V(x0 - P / 2, y, z1 - bd / 2), q0, V(P, 0.24, bd)); slabs.setMatrixAt(i * 2 + 1, m4);
+      m4.compose(V(x0 - P / 2 + (bw + P) / 2 - P / 2, y - 0.02, z1 + P), q0, V(bw + P, 0.42, 0.1)); edges.setMatrixAt(i * 2, m4);
+      m4.compose(V(x0 - P, y - 0.02, z1 - bd / 2 + P / 2), q0, V(0.1, 0.42, bd + P)); edges.setMatrixAt(i * 2 + 1, m4);
+      m4.compose(V(x0 - P / 2 + (bw + P) / 2 - P / 2, y + 0.65, z1 + P - 0.03), q0, V(bw + P, 1.0, 0.02)); rails.setMatrixAt(i * 2, m4);
+      m4.compose(V(x0 - P + 0.03, y + 0.65, z1 - bd / 2 + P / 2), q0, V(0.02, 1.0, bd + P)); rails.setMatrixAt(i * 2 + 1, m4);
+    }
+    g.add(slabs, edges, rails);
+    // white fins closing the balcony stack + a white corner blade rising past the roof
+    box(g, white, x0 + bw, x0 + bw + 0.5, FLOOR_Y + 6, top + (crown ? 4 : 0), z1, z1 + P + 0.1);
+    box(g, white, x0 - P - 0.1, x0, FLOOR_Y + 6, top + (crown ? 4 : 0), z1 - bd - 0.5, z1 - bd);
+    // dark glass strips (north + east) and black louvers (east)
+    box(g, darkGlass, cx - 1.4, cx + 1.4, FLOOR_Y + 6, top, z0 - 0.18, z0 + 0.01);
+    box(g, darkGlass, x1 - 0.01, x1 + 0.18, FLOOR_Y + 6, top, cz + D * 0.18, cz + D * 0.18 + 2.4);
+    for (let k = 0; k < 18; k++) { const z = cz - D * 0.2 + k * 0.17; box(g, blackM, x1, x1 + 0.35, FLOOR_Y + 6, top - 1, z, z + 0.05); }
+    // roof: white crown frame (twin tower) or nothing (our tower carries the penthouse)
+    if (crown) {
+      box(g, white, x0 - 0.4, x1 + 0.4, top + 3.2, top + 4, z0 - 0.4, z0 + 0.6); box(g, white, x0 - 0.4, x1 + 0.4, top + 3.2, top + 4, z1 - 0.6, z1 + 0.4);
+      box(g, white, x0 - 0.4, x0 + 0.6, top, top + 4, z0 - 0.4, z1 + 0.4); box(g, white, x1 - 0.6, x1 + 0.4, top, top + 4, z0 - 0.4, z1 + 0.4);
+    }
+    return g;
+  }
+  makeTower(2.8, 1.0, 22, 30, -0.36, false);
+  makeTower(46, -4, 22, 28, -6.5, true);
+  env.towerMat = { set emissiveIntensity(v) { for (const m of towerMats) m.emissiveIntensity = v; } };
+
+  // ---- ground: courtyard paving, lawns, planting, the stone-column pergola between the towers, young trees
+  {
+    const G0 = FLOOR_Y + 0.03;
+    const pav = GEN.tiles('#cfc8ba', '#cfc8ba', '#a9a294', 31, 4, 4, false);
+    pav.map.repeat.set(30, 30);
+    const paving = new THREE.Mesh(new THREE.PlaneGeometry(110, 110), new THREE.MeshStandardMaterial({ map: pav.map, roughness: 0.95 }));
+    paving.rotation.x = -Math.PI / 2; paving.position.set(24, G0, 0); scene.add(paving);
+    const lawnM = new THREE.MeshStandardMaterial({ color: 0x6f9a3e, roughness: 1 });
+    for (const [x0, x1, z0, z1] of [[-24, -12, -30, 34], [-12, 70, 22, 34], [17, 31, -30, -12], [17, 31, 12, 22], [62, 72, -30, 22], [-12, 70, -36, -20]]) {
+      const l = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0), lawnM); l.rotation.x = -Math.PI / 2; l.position.set((x0 + x1) / 2, G0 + 0.02, (z0 + z1) / 2); scene.add(l);
+    }
+    const stone = new THREE.MeshStandardMaterial({ color: 0xd8cbb3, roughness: 0.9 });
+    const g = new THREE.Group(); scene.add(g);
+    // pergola: two rows of stone columns with a flat black canopy, running between the towers
+    for (let z = -10; z <= 10; z += 4) for (const x of [19.5, 28.5]) box(g, stone, x - 0.4, x + 0.4, FLOOR_Y, FLOOR_Y + 4.4, z - 0.4, z + 0.4);
+    box(g, blackM, 18.6, 29.4, FLOOR_Y + 4.4, FLOOR_Y + 4.75, -10.8, 10.8);
+    // planting beds: lavender greys and greens
+    const shrubGeo = new THREE.IcosahedronGeometry(1, 1), shrubM = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, flatShading: true });
+    const NS = 520, sh = new THREE.InstancedMesh(shrubGeo, shrubM, NS), R = rng(55), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), col = new THREE.Color();
+    const beds = [[-12, 16, 17, 20], [-12, 16, -18, -15.5], [31.5, 34.5, -16, 16], [-11.5, -9.5, -14, 16]];
+    for (let i = 0; i < NS; i++) {
+      const b = beds[i % beds.length], s = 0.35 + R() * 0.45;
+      m4.compose(new THREE.Vector3(b[0] + R() * (b[1] - b[0]), G0 + s * 0.5, b[2] + R() * (b[3] - b[2])), q, new THREE.Vector3(s, s * 0.8, s));
+      sh.setMatrixAt(i, m4); col.setHex([0x8a9a8c, 0x6f8a52, 0x9aa69a, 0x5d7d3c, 0xb7a35a][Math.floor(R() * 5)]); sh.setColorAt(i, col);
+    }
+    g.add(sh);
+    // young trees on stakes
+    const trunkM = new THREE.MeshStandardMaterial({ color: 0x6a5a48, roughness: 1 }), leafM = new THREE.MeshStandardMaterial({ color: 0x4d7a2e, roughness: 1 });
+    const spots = [[-14, 24], [-14, 10], [-14, -6], [-14, -20], [4, 26], [12, 26], [34, 26], [58, 24], [34, -22], [58, -26], [-2, -22], [10, -22], [16, 14], [32, 12], [16, -14], [32, -16]];
+    for (const [x, z] of spots) {
+      const h = 3.5 + R() * 2.5;
+      const t = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.1, h, 6), trunkM); t.position.set(x, FLOOR_Y + h / 2, z); g.add(t);
+      for (let k = 0; k < 14; k++) { const c = new THREE.Mesh(new THREE.IcosahedronGeometry(0.28 + R() * 0.3, 1), leafM); c.position.set(x + (R() - 0.5) * 1.6, FLOOR_Y + h - 0.6 + R() * 1.8, z + (R() - 0.5) * 1.6); g.add(c); }
+      for (const a of [0, 2.1, 4.2]) { const st = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 2.2, 4), new THREE.MeshStandardMaterial({ color: 0xc9a77a })); st.position.set(x + Math.cos(a) * 0.4, FLOOR_Y + 1.1, z + Math.sin(a) * 0.4); st.rotation.z = Math.cos(a) * 0.15; st.rotation.x = -Math.sin(a) * 0.15; g.add(st); }
+    }
+  }
 
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(9000, 9000), new THREE.MeshStandardMaterial({ color: 0x8d8a80, roughness: 1 }));
   ground.rotation.x = -Math.PI / 2; ground.position.set(4500 - 330, FLOOR_Y, 0); scene.add(ground); env.ground = ground;
