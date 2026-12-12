@@ -288,6 +288,7 @@ function enterExt() {
   flyTo(new THREE.Vector3(-62, -58, 78), tgt, 2.6, () => { setMode('ext'); orbit.enabled = true; orbit.update(); });
 }
 function setMode(m) {
+  if (!m.endsWith('fly')) flight = null; // a new mode cancels any camera flight still in progress
   mode = m;
   document.body.dataset.mode = m;
   orbit.enabled = m === 'top' || m === 'ext';
@@ -447,6 +448,11 @@ function goStop(i) {
   tour.lookTo.set(WX(r.look[0]), r.look[2], WZ(r.look[1]));
   tour.phase = 'move'; tour.t = 0;
   tour.moveDur = clamp(tour.len / 1.15, 1.4, 9);
+  // coming from the building / top view (camera outside or high above): cut straight to the stop
+  if (camera.position.y > H + 0.6 || Math.hypot(from[0] - to[0], from[1] - to[1]) > 2500) {
+    camera.position.set(WX(r.cam[0]), r.cam[2], WZ(r.cam[1])); camera.lookAt(tour.lookTo);
+    tour.phase = 'dwell'; tour.t = 0; updateTourUI(true); showStopInfo(); return;
+  }
   updateTourUI(true);
 }
 const _look = new THREE.Vector3(), _tan = new THREE.Vector3();
@@ -741,7 +747,7 @@ function frame() {
     if (fps < 24 && DPR > 1) setDPR(Math.max(1, +(DPR - 0.25).toFixed(2))); else if (fps > 55 && DPR < Math.min(devicePixelRatio, 2)) setDPR(Math.min(Math.min(devicePixelRatio, 2), DPR + 0.25)); } }
   if (timelapse) setHour(hour + dt * 0.35);
   if (hourAnim) { hourAnim.t = Math.min(1, hourAnim.t + dt / 2.2); setHour(hourAnim.from + hourAnim.d * ease(hourAnim.t)); if (hourAnim.t >= 1) hourAnim = null; }
-  if (intro) updateIntro(dt);
+  if (intro) updateIntro(Math.min(rawDt, 0.25));
   if (flight) {
     flight.t += dt / flight.dur; const k = ease(clamp(flight.t, 0, 1));
     const p = flight.p0.clone().lerp(flight.p1, k); p.y += Math.sin(k * Math.PI) * (flight.p0.y > 5 ? 0 : 1.2);
