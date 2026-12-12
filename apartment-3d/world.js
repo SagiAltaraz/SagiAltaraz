@@ -88,8 +88,12 @@ export function buildWorld(scene, M, opts = {}) {
   const floor = new THREE.Mesh(new THREE.ShapeGeometry(fShape), M.floor);
   floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor); out.floor = floor;
 
-  const slab = new THREE.Mesh(new THREE.BoxGeometry(13.4, 0.34, 24.6), new THREE.MeshStandardMaterial({ color: 0xd9d6d0, roughness: 0.9 }));
-  slab.position.set(WX(860), -0.245, WZ(1270)); slab.receiveShadow = true; scene.add(slab);
+  // structural slab following the apartment's L-shaped footprint (no overhang into the west recess)
+  const slabMat = new THREE.MeshStandardMaterial({ color: 0xd9d6d0, roughness: 0.9 });
+  for (const [a, b, c, d] of [[262, 1526, 156, 850], [655, 1526, 850, 1960]]) {
+    const slab = new THREE.Mesh(new THREE.BoxGeometry((b - a) / 100, 0.34, (d - c) / 100), slabMat);
+    slab.position.set(WX((a + b) / 2), -0.245, WZ((c + d) / 2)); slab.receiveShadow = true; scene.add(slab);
+  }
 
   for (const [ext, holes] of WALLS) {
     const s = new THREE.Shape(ext.map(([x, y]) => new THREE.Vector2(WX(x), -WZ(y))));
@@ -877,39 +881,61 @@ export function buildSurroundings(scene) {
   const slabTop = new THREE.MeshStandardMaterial({ color: 0x8e8a83, roughness: 0.95 });
   const box = (g, m, x0, x1, y0, y1, z0, z1) => { const b = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), m); b.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); g.add(b); return b; };
   const FH = 3.1;
-  function makeTower(cx, cz, W, D, top, crown) {
+  function makeTower(cx, cz, W, D, top, crown, notch) {
     const g = new THREE.Group(); scene.add(g);
     const x0 = cx - W / 2, x1 = cx + W / 2, z0 = cz - D / 2, z1 = cz + D / 2, Ht = top - FLOOR_Y;
     const nF = Math.floor((Ht - 6) / FH);
     // core with stone facades (order: +x, -x, +y, -y, +z, -z)
-    const core = new THREE.Mesh(new THREE.BoxGeometry(W, Ht, D), [faceMat(facS, D, Ht), faceMat(facS, D, Ht, 0.3), slabTop, slabTop, faceMat(facS, W, Ht, 0.6), faceMat(facS, W, Ht, 0.1)]);
-    core.position.set(cx, FLOOR_Y + Ht / 2, cz); g.add(core);
+    const coreBox = (a, b, c, d) => {
+      const cw = b - a, cd = d - c, cr = new THREE.Mesh(new THREE.BoxGeometry(cw, Ht, cd), [faceMat(facS, cd, Ht), faceMat(facS, cd, Ht, 0.3), slabTop, slabTop, faceMat(facS, cw, Ht, 0.6), faceMat(facS, cw, Ht, 0.1)]);
+      cr.position.set((a + b) / 2, FLOOR_Y + Ht / 2, (c + d) / 2); g.add(cr);
+    };
+    if (notch) { coreBox(x0, x1, z0, notch.z); coreBox(notch.x, x1, notch.z, z1); } else coreBox(x0, x1, z0, z1);
     // glazed lobby band (double height) with white stone piers
     box(g, darkGlass, x0 + 0.02, x1 - 0.02, FLOOR_Y, FLOOR_Y + 5.6, z0 - 0.04, z1 + 0.04);
     box(g, darkGlass, x0 - 0.04, x1 + 0.04, FLOOR_Y, FLOOR_Y + 5.6, z0 + 0.02, z1 - 0.02);
     for (let x = x0; x <= x1 + 0.01; x += W / 5) { box(g, white, x - 0.35, x + 0.35, FLOOR_Y, FLOOR_Y + 6, z1 - 0.2, z1 + 0.25); box(g, white, x - 0.35, x + 0.35, FLOOR_Y, FLOOR_Y + 6, z0 - 0.25, z0 + 0.2); }
     box(g, white, x0 - 0.3, x1 + 0.3, FLOOR_Y + 5.6, FLOOR_Y + 6.2, z0 - 0.3, z1 + 0.3);
-    // corner balcony stack (south-west): glazed wall behind, L-shaped slabs per floor
-    const bw = Math.min(8, W * 0.36), bd = Math.min(9, D * 0.3), P = 2.1;
-    const gw = faceMat(facB, bw, Ht), gd = faceMat(facB, bd, Ht);
-    const pS = new THREE.Mesh(new THREE.PlaneGeometry(bw, Ht - 6), gw); pS.position.set(x0 + bw / 2, FLOOR_Y + 6 + (Ht - 6) / 2, z1 + 0.03); g.add(pS);
-    const pW = new THREE.Mesh(new THREE.PlaneGeometry(bd, Ht - 6), gd); pW.rotation.y = -Math.PI / 2; pW.position.set(x0 - 0.03, FLOOR_Y + 6 + (Ht - 6) / 2, z1 - bd / 2); g.add(pW);
-    const unit = new THREE.BoxGeometry(1, 1, 1);
-    const slabs = new THREE.InstancedMesh(unit, white, nF * 2), edges = new THREE.InstancedMesh(unit, blackM, nF * 2), rails = new THREE.InstancedMesh(unit, railGlass, nF * 2);
-    const m4 = new THREE.Matrix4(), q0 = new THREE.Quaternion(), V = (a, b, c) => new THREE.Vector3(a, b, c);
-    for (let i = 0; i < nF; i++) {
-      const y = FLOOR_Y + 6 + i * FH + 0.15;
-      m4.compose(V(x0 - P / 2 + (bw + P) / 2 - P / 2, y, z1 + P / 2), q0, V(bw + P, 0.24, P)); slabs.setMatrixAt(i * 2, m4);
-      m4.compose(V(x0 - P / 2, y, z1 - bd / 2), q0, V(P, 0.24, bd)); slabs.setMatrixAt(i * 2 + 1, m4);
-      m4.compose(V(x0 - P / 2 + (bw + P) / 2 - P / 2, y - 0.02, z1 + P), q0, V(bw + P, 0.42, 0.1)); edges.setMatrixAt(i * 2, m4);
-      m4.compose(V(x0 - P, y - 0.02, z1 - bd / 2 + P / 2), q0, V(0.1, 0.42, bd + P)); edges.setMatrixAt(i * 2 + 1, m4);
-      m4.compose(V(x0 - P / 2 + (bw + P) / 2 - P / 2, y + 0.65, z1 + P - 0.03), q0, V(bw + P, 1.0, 0.02)); rails.setMatrixAt(i * 2, m4);
-      m4.compose(V(x0 - P + 0.03, y + 0.65, z1 - bd / 2 + P / 2), q0, V(0.02, 1.0, bd + P)); rails.setMatrixAt(i * 2 + 1, m4);
+    if (notch) {
+      // recessed balcony stack in the south-west notch: glazed inner walls, white slabs, black edges, glass rails
+      const nx = notch.x, nz = notch.z, hh = Ht - 6, yc = FLOOR_Y + 6 + hh / 2;
+      const pN = new THREE.Mesh(new THREE.PlaneGeometry(nx - x0, hh), faceMat(facB, nx - x0, Ht)); pN.position.set((x0 + nx) / 2, yc, nz + 0.03); g.add(pN);
+      const pE = new THREE.Mesh(new THREE.PlaneGeometry(z1 - nz, hh), faceMat(facB, z1 - nz, Ht)); pE.rotation.y = -Math.PI / 2; pE.position.set(nx - 0.03, yc, (nz + z1) / 2); g.add(pE);
+      const unit = new THREE.BoxGeometry(1, 1, 1), nF2 = nF - 1;
+      const slabs = new THREE.InstancedMesh(unit, white, nF2), edges = new THREE.InstancedMesh(unit, blackM, nF2 * 2), rails = new THREE.InstancedMesh(unit, railGlass, nF2 * 2);
+      const m4 = new THREE.Matrix4(), q0 = new THREE.Quaternion(), V = (a, b, c) => new THREE.Vector3(a, b, c);
+      for (let i = 0; i < nF2; i++) {
+        const y = FLOOR_Y + 6 + i * FH + 0.15;
+        m4.compose(V((x0 + nx) / 2, y, (nz + z1) / 2), q0, V(nx - x0, 0.24, z1 - nz)); slabs.setMatrixAt(i, m4);
+        m4.compose(V((x0 + nx) / 2, y - 0.02, z1 - 0.05), q0, V(nx - x0 + 0.1, 0.42, 0.1)); edges.setMatrixAt(i * 2, m4);
+        m4.compose(V(x0 + 0.05, y - 0.02, (nz + z1) / 2), q0, V(0.1, 0.42, z1 - nz)); edges.setMatrixAt(i * 2 + 1, m4);
+        m4.compose(V((x0 + nx) / 2, y + 0.65, z1 - 0.08), q0, V(nx - x0, 1.0, 0.02)); rails.setMatrixAt(i * 2, m4);
+        m4.compose(V(x0 + 0.08, y + 0.65, (nz + z1) / 2), q0, V(0.02, 1.0, z1 - nz)); rails.setMatrixAt(i * 2 + 1, m4);
+      }
+      g.add(slabs, edges, rails);
+    } else {
+      // corner balcony stack (south-west): glazed wall behind, L-shaped slabs per floor
+      const bw = Math.min(8, W * 0.36), bd = Math.min(9, D * 0.3), P = 2.1;
+      const gw = faceMat(facB, bw, Ht), gd = faceMat(facB, bd, Ht);
+      const pS = new THREE.Mesh(new THREE.PlaneGeometry(bw, Ht - 6), gw); pS.position.set(x0 + bw / 2, FLOOR_Y + 6 + (Ht - 6) / 2, z1 + 0.03); g.add(pS);
+      const pW = new THREE.Mesh(new THREE.PlaneGeometry(bd, Ht - 6), gd); pW.rotation.y = -Math.PI / 2; pW.position.set(x0 - 0.03, FLOOR_Y + 6 + (Ht - 6) / 2, z1 - bd / 2); g.add(pW);
+      const unit = new THREE.BoxGeometry(1, 1, 1);
+      const slabs = new THREE.InstancedMesh(unit, white, nF * 2), edges = new THREE.InstancedMesh(unit, blackM, nF * 2), rails = new THREE.InstancedMesh(unit, railGlass, nF * 2);
+      const m4 = new THREE.Matrix4(), q0 = new THREE.Quaternion(), V = (a, b, c) => new THREE.Vector3(a, b, c);
+      for (let i = 0; i < nF; i++) {
+        const y = FLOOR_Y + 6 + i * FH + 0.15;
+        m4.compose(V(x0 - P / 2 + (bw + P) / 2 - P / 2, y, z1 + P / 2), q0, V(bw + P, 0.24, P)); slabs.setMatrixAt(i * 2, m4);
+        m4.compose(V(x0 - P / 2, y, z1 - bd / 2), q0, V(P, 0.24, bd)); slabs.setMatrixAt(i * 2 + 1, m4);
+        m4.compose(V(x0 - P / 2 + (bw + P) / 2 - P / 2, y - 0.02, z1 + P), q0, V(bw + P, 0.42, 0.1)); edges.setMatrixAt(i * 2, m4);
+        m4.compose(V(x0 - P, y - 0.02, z1 - bd / 2 + P / 2), q0, V(0.1, 0.42, bd + P)); edges.setMatrixAt(i * 2 + 1, m4);
+        m4.compose(V(x0 - P / 2 + (bw + P) / 2 - P / 2, y + 0.65, z1 + P - 0.03), q0, V(bw + P, 1.0, 0.02)); rails.setMatrixAt(i * 2, m4);
+        m4.compose(V(x0 - P + 0.03, y + 0.65, z1 - bd / 2 + P / 2), q0, V(0.02, 1.0, bd + P)); rails.setMatrixAt(i * 2 + 1, m4);
+      }
+      g.add(slabs, edges, rails);
+      // white fins closing the balcony stack + a white corner blade rising past the roof
+      box(g, white, x0 + bw, x0 + bw + 0.5, FLOOR_Y + 6, top + (crown ? 4 : 0), z1, z1 + P + 0.1);
+      box(g, white, x0 - P - 0.1, x0, FLOOR_Y + 6, top + (crown ? 4 : 0), z1 - bd - 0.5, z1 - bd);
     }
-    g.add(slabs, edges, rails);
-    // white fins closing the balcony stack + a white corner blade rising past the roof
-    box(g, white, x0 + bw, x0 + bw + 0.5, FLOOR_Y + 6, top + (crown ? 4 : 0), z1, z1 + P + 0.1);
-    box(g, white, x0 - P - 0.1, x0, FLOOR_Y + 6, top + (crown ? 4 : 0), z1 - bd - 0.5, z1 - bd);
     // dark glass strips (north + east) and black louvers (east)
     box(g, darkGlass, cx - 1.4, cx + 1.4, FLOOR_Y + 6, top, z0 - 0.18, z0 + 0.01);
     box(g, darkGlass, x1 - 0.01, x1 + 0.18, FLOOR_Y + 6, top, cz + D * 0.18, cz + D * 0.18 + 2.4);
@@ -923,8 +949,8 @@ export function buildSurroundings(scene) {
   }
   // our penthouse sits on the west (left) half of the top floor, flush with the tower's west and north faces;
   // the neighbour's penthouse fills the east half (massing only)
-  const TX0 = WX(200), TX1 = TX0 + 32, TZ0 = WZ(70), TZ1 = WZ(2462);
-  makeTower((TX0 + TX1) / 2, (TZ0 + TZ1) / 2, TX1 - TX0, TZ1 - TZ0, -0.36, false);
+  const TX0 = WX(262), TX1 = TX0 + 32, TZ0 = WZ(70), TZ1 = WZ(2462);
+  makeTower((TX0 + TX1) / 2, (TZ0 + TZ1) / 2, TX1 - TX0, TZ1 - TZ0, -0.36, false, { x: WX(662), z: WZ(856) });
   makeTower(TX1 + 26, -2, 22, 28, -6.5, true);
   {
     const g = new THREE.Group(); scene.add(g);
