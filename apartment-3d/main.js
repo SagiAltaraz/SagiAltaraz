@@ -20,7 +20,8 @@ const CAPTURE = /capture/.test(location.hash);
 
 // ---------------- renderer / scene ----------------
 const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: CAPTURE });
-renderer.setPixelRatio(Math.min(devicePixelRatio, MOBILE ? 1.5 : 2));
+let DPR = Math.min(devicePixelRatio, 2);
+renderer.setPixelRatio(DPR);
 renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.shadowMap.enabled = true;
@@ -42,7 +43,7 @@ skyU.mieCoefficient.value = 0.0025; skyU.mieDirectionalG.value = 0.82;
 
 const sun = new THREE.DirectionalLight(0xffffff, 3);
 sun.castShadow = true;
-sun.shadow.mapSize.set(MOBILE ? 1024 : 2048, MOBILE ? 1024 : 2048);
+sun.shadow.mapSize.set(MOBILE ? 2048 : 4096, MOBILE ? 2048 : 4096);
 Object.assign(sun.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14, near: 1, far: 120 });
 sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03;
 scene.add(sun, sun.target);
@@ -68,12 +69,14 @@ const bp = new THREE.Mesh(new THREE.PlaneGeometry(15, 26), new THREE.MeshBasicMa
 bp.rotation.x = -Math.PI / 2; bp.position.set(WX(900), 0.02, WZ(1300)); scene.add(bp);
 
 // ---------------- post-processing ----------------
-const rt = new THREE.WebGLRenderTarget(innerWidth, innerHeight, { type: THREE.HalfFloatType, samples: MOBILE ? 2 : 4 });
+const rt = new THREE.WebGLRenderTarget(innerWidth * DPR, innerHeight * DPR, { type: THREE.HalfFloatType, samples: 4 });
 const composer = new EffectComposer(renderer, rt);
+composer.setPixelRatio(DPR); composer.setSize(innerWidth, innerHeight); // render at full device resolution (was 1x → pixelated)
 composer.addPass(new RenderPass(scene, camera));
 const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight / 2), 0.3, 0.55, 0.88);
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
+function setDPR(v) { DPR = v; renderer.setPixelRatio(v); composer.setPixelRatio(v); resize(); }
 function resize() {
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight);
@@ -87,7 +90,7 @@ const ALL = [...ROOMS, ...TERRACES];
 ALL.forEach((r) => { r.area = areaOf(r); });
 const interiorArea = ROOMS.reduce((s, r) => s + r.area, 0);
 const terraceArea = TERRACES.reduce((s, r) => s + r.area, 0);
-$('#areaChip').innerHTML = `<b>${interiorArea.toFixed(0)}</b> מ״ר פנים · <b>${terraceArea.toFixed(0)}</b> מ״ר מרפסות`;
+$('#areaChip').innerHTML = `<b>140</b> מ״ר פנים · <b>60</b> מ״ר מרפסות`;
 function roomAt(x, y) { return ALL.find((r) => r.rects.some(([a, b, c, d]) => x >= a && x <= c && y >= b && y <= d)); }
 
 // ---------------- collision: distance field on a 5 cm grid ----------------
@@ -686,9 +689,11 @@ function introSVG() {
   $('#introPlan').innerHTML = `<svg viewBox="-20 -120 ${x1 - x0 + 40} ${2500 - y0 + 140}"><path class="o" d="${terr}"/><path class="o" d="${outline}"/><path d="${paths}"/></svg>`;
 }
 if ($('#introPlan')) introSVG();
-$('#iIn').textContent = interiorArea.toFixed(0); $('#iOut').textContent = terraceArea.toFixed(0); $('#iRooms').textContent = ROOMS.length;
+$('#iIn').textContent = '140'; $('#iOut').textContent = '60'; $('#iRooms').textContent = ROOMS.length;
 let intro = null;
 $('#enterBtn').onclick = () => {
+  if (!$('#intro').classList.contains('ready')) { window.__wantEnter = true; $('#intro').classList.add('waiting'); return; }
+  if (intro || mode === 'introfly') return;
   $('#intro').classList.add('gone');
   setTimeout(() => ($('#intro').style.display = 'none'), 1200);
   intro = { t: 0 };
@@ -728,8 +733,12 @@ camera.position.set(WX(880) - 20, 34, WZ(1300) + 20); camera.lookAt(WX(880), 0, 
 setMode('intro');
 const clock = new THREE.Clock();
 let elapsed = 0, mmT = 0;
+const perf = { t: 0, n: 0 };
 function frame() {
-  const dt = Math.min(clock.getDelta(), 0.05); elapsed += dt;
+  const rawDt = clock.getDelta(); const dt = Math.min(rawDt, 0.05); elapsed += dt;
+  // adaptive resolution: keep it sharp, step down only if the device really struggles
+  if (!CAPTURE && mode !== 'intro') { perf.t += rawDt; perf.n++; if (perf.t > 2.5) { const fps = perf.n / perf.t; perf.t = 0; perf.n = 0;
+    if (fps < 24 && DPR > 1) setDPR(Math.max(1, +(DPR - 0.25).toFixed(2))); else if (fps > 55 && DPR < Math.min(devicePixelRatio, 2)) setDPR(Math.min(Math.min(devicePixelRatio, 2), DPR + 0.25)); } }
   if (timelapse) setHour(hour + dt * 0.35);
   if (hourAnim) { hourAnim.t = Math.min(1, hourAnim.t + dt / 2.2); setHour(hourAnim.from + hourAnim.d * ease(hourAnim.t)); if (hourAnim.t >= 1) hourAnim = null; }
   if (intro) updateIntro(dt);
@@ -772,9 +781,10 @@ function frame() {
 }
 // Build every procedural texture once before revealing the button
 setTimeout(() => {
-  STYLES.forEach((s, i) => { if (i) applyStyle(M, s); }); applyStyle(M, STYLES[0]);
-  renderer.compile(scene, camera);
-  $('#intro').classList.add('ready');
+  // only the default style up front (the others are generated the first time they are chosen) — keeps phones fast and within memory
+  try { applyStyle(M, STYLES[0]); renderer.compile(scene, camera); } catch (e) { console.error(e); }
+  $('#intro').classList.add('ready'); $('#intro').classList.remove('waiting');
+  if (window.__wantEnter && !CAPTURE) $('#enterBtn').onclick();
   if (CAPTURE) $('#intro').style.display = 'none';
 }, 30);
 requestAnimationFrame(frame);

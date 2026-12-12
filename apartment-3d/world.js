@@ -451,7 +451,7 @@ export function buildWorld(scene, M, opts = {}) {
     // left counter along the window
     const lc = new THREE.Group(); lc.userData.size = [2.75, 0.64];
     bx(lc, M.cab, 2.75, 0.84, 0.6, 0, 0.06, -0.02); bx(lc, plinth, 2.7, 0.06, 0.55, 0, 0, -0.04, false);
-    bx(lc, M.kstone, 2.75, 0.04, 0.64, 0, 0.9);
+    bx(lc, M.stone, 2.75, 0.04, 0.64, 0, 0.9);
     for (let i = 1; i < 5; i++) bx(lc, plinth, 0.004, 0.82, 0.004, -1.375 + 2.75 * i / 5, 0.07, 0.282, false);
     bx(lc, plinth, 2.7, 0.004, 0.004, 0, 0.5, 0.282, false);
     const sink = bx(lc, M.dark, 0.55, 0.012, 0.4, -0.8, 0.936, 0, false);
@@ -463,8 +463,8 @@ export function buildWorld(scene, M, opts = {}) {
     // tall wall: glass upper + ovens + fridge + pantry
     const tw = new THREE.Group(); tw.userData.size = [3.73, 0.66];
     const X = (cm) => (cm - 901.5) / 100;
-    bx(tw, M.cab, 0.85, 0.84, 0.6, X(757), 0.06); bx(tw, M.kstone, 0.85, 0.04, 0.64, X(757), 0.9, 0.02);
-    bx(tw, M.kstone, 0.85, 0.55, 0.02, X(757), 0.94, -0.3);
+    bx(tw, M.cab, 0.85, 0.84, 0.6, X(757), 0.06); bx(tw, M.stone, 0.85, 0.04, 0.64, X(757), 0.9, 0.02);
+    bx(tw, M.stone, 0.85, 0.55, 0.02, X(757), 0.94, -0.3);
     bx(tw, M.metal, 0.85, 1.0, 0.38, X(757), 1.55, -0.12); bx(tw, M.cab, 0.81, 0.96, 0.36, X(757), 1.57, -0.13); bx(tw, glass, 0.82, 0.96, 0.006, X(757), 1.57, 0.075, false); bx(tw, M.metal, 0.012, 0.96, 0.012, X(757), 1.57, 0.075, false);
     for (let i = 0; i < 2; i++) { bx(tw, glass, 0.8, 0.008, 0.33, X(757), 1.85 + i * 0.32, -0.12, false); for (let k = 0; k < 5; k++) { const wg = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.025, 0.12, 10, 1, true), lampGlass); wg.position.set(X(725) + k * 0.15, 1.6 + i * 0.32 + 0.07, -0.12); tw.add(wg); } }
     bx(tw, led, 0.008, 0.95, 0.008, X(718), 1.57, 0.03, false);
@@ -491,7 +491,7 @@ export function buildWorld(scene, M, opts = {}) {
     bx(isl, M.cab, 2.1, 0.86, 0.72, -0.17, 0.02, -0.12);
     bx(isl, M.kstone, 2.5, 0.05, 1.0, 0, 0.88);
     bx(isl, M.kstone, 0.05, 0.88, 1.0, 1.225, 0);
-    bx(isl, M.kstone, 2.17, 0.84, 0.03, -0.035, 0.02, 0.245);
+    bx(isl, M.cab, 2.17, 0.84, 0.03, -0.035, 0.02, 0.245);
     bx(isl, led, 2.4, 0.008, 0.01, 0, 0.865, 0.45, false);
     for (let i = 1; i < 4; i++) bx(isl, plinth, 0.004, 0.82, 0.004, -1.22 + 2.1 * i / 4, 0.03, -0.481, false);
     put(isl, 975, 1415, 'S');

@@ -47,7 +47,7 @@ function tex(c, srgb = true) {
   const t = new THREE.CanvasTexture(c);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   if (srgb) t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 8;
+  t.anisotropy = 16;
   return t;
 }
 
@@ -58,7 +58,7 @@ export const GEN = {
     return { map: tex(pixels(256, 256, (x, y) => rgbMix(d, b, 0.55 + 0.45 * N.fbm(x / 256 * 6, y / 256 * 6, 6, 4)))) };
   },
   terrazzo(base, chips, seed = 7) {
-    const S = 512, N = Noise(seed), b = C(base), r = rng(seed);
+    const S = 1024, N = Noise(seed), b = C(base), r = rng(seed);
     const c = pixels(S, S, (x, y) => rgbMix(b.clone().multiplyScalar(0.95), b, 0.5 + 0.5 * N.fbm(x / S * 4, y / S * 4, 4, 4)));
     const ctx = c.getContext('2d');
     for (let i = 0; i < 2600; i++) {

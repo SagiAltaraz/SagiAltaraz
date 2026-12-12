@@ -10,8 +10,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700&family=Frank+Ruhl+Libre:wght@400;500;700&display=swap" rel="stylesheet">
 <script type="importmap">
 { "imports": {
-  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  "three": "./vendor/three/three.module.js",
+  "three/addons/": "./vendor/three/jsm/"
 } }
 </script>
 <style>
@@ -145,8 +145,8 @@ body.stylesOpen #joy,body.timeOpen #joy{display:none!important}
 .iAddr b{display:block;font-size:19px;font-weight:500}.iAddr small{color:#7a7d7c;font-size:13px}
 .iStats{display:flex;gap:28px;margin-bottom:30px}
 .iStats div{font-size:12px;color:#7a7d7c}.iStats b{display:block;font:500 30px/1 'Frank Ruhl Libre',serif;color:#17222a;margin-bottom:4px}
-#enterBtn{align-self:flex-start;padding:16px 34px;border-radius:999px;background:#17222a;color:#fff;font-weight:500;font-size:16px;opacity:.3;pointer-events:none;transition:all .4s;display:inline-flex;gap:10px;align-items:center}
-#intro.ready #enterBtn{opacity:1;pointer-events:auto}
+#enterBtn{align-self:flex-start;padding:16px 34px;border-radius:999px;background:#17222a;color:#fff;font-weight:500;font-size:16px;opacity:1;transition:all .4s;display:inline-flex;gap:10px;align-items:center}
+#intro.waiting #enterBtn{opacity:.7}#intro.waiting .loading{opacity:1!important;color:#2f8fa3}
 #enterBtn:hover{background:#2f8fa3;transform:translateY(-2px);box-shadow:0 12px 30px rgba(47,143,163,.3)}
 .loading{font-size:13px;color:#7a7d7c;margin-top:12px;transition:opacity .4s}
 #intro.ready .loading{opacity:0}
@@ -161,9 +161,8 @@ body.stylesOpen #joy,body.timeOpen #joy{display:none!important}
 body.immersive #brand,body.immersive #stylePanel,body.immersive #timePanel,body.immersive #minimapWrap,body.immersive #dock,body.immersive #walkHint,body.immersive #btnSound,body.immersive #btnMap{display:none!important}
 body.immersive #topbar{justify-content:flex-start}
 #tourFull{width:auto!important;padding:0 10px;gap:6px;display:flex!important;align-items:center;font-size:13px}
-.introBtns{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-#enterFull{padding:15px 22px;border-radius:999px;border:1px solid #c9bfae;color:#17222a;font-size:15px;display:inline-flex;gap:8px;align-items:center;opacity:.3;pointer-events:none;transition:all .4s}
-#intro.ready #enterFull{opacity:1;pointer-events:auto}#enterFull:hover{border-color:#2f8fa3;color:#2f8fa3}
+.introBtns{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.introBtns .loading{flex-basis:100%;margin-top:4px}
+#enterFull{padding:15px 22px;border-radius:999px;border:1px solid #c9bfae;color:#17222a;font-size:15px;display:inline-flex;gap:8px;align-items:center;transition:all .4s}#enterFull:hover{border-color:#2f8fa3;color:#2f8fa3}
 #help h3{margin:0 0 12px;font:500 22px 'Frank Ruhl Libre',serif}
 #help ul{margin:0 0 16px;padding:0;list-style:none;font-size:14px;line-height:2}
 #help kbd{font:12px Heebo;border:1px solid var(--line);border-radius:6px;padding:2px 7px;background:rgba(255,255,255,.06);margin-inline-start:4px}
@@ -357,12 +356,29 @@ body.immersive #topbar{justify-content:flex-start}
     <p class="iAbout">בלב פארק שכונתי של כ־12 דונם עם בריכה אקולוגית, כ־500 מ׳ מחוף הים. ארבעה מגדלים בני 23 קומות בתכנון טיטו–אומן אדריכלים.</p>
     <div class="iAddr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><div><b>יהורם גאון 14, בת ים</b><small>שכונת פארק הים</small></div></div>
     <div class="iStats"><div><b id="iIn">—</b>מ״ר פנים</div><div><b id="iOut">—</b>מ״ר מרפסות</div><div><b id="iRooms">—</b>חללים</div></div>
-    <div class="introBtns"><button id="enterBtn">כניסה לסיור בדירה <svg class="ico" style="width:18px;height:18px"><use href="#i-next"/></svg></button><button id="enterFull"><svg class="ico" style="width:17px;height:17px"><use href="#i-full"/></svg>כניסה במסך מלא</button></div>
-    <div class="loading">בונה את הדירה…</div>
+    <div class="introBtns"><button id="enterBtn">כניסה לסיור בדירה <svg class="ico" style="width:18px;height:18px"><use href="#i-next"/></svg></button><button id="enterFull"><svg class="ico" style="width:17px;height:17px"><use href="#i-full"/></svg>כניסה במסך מלא</button><div class="loading">בונה את הדירה…</div></div>
     <div class="feat"><span><svg class="ico" style="width:16px"><use href="#i-walk"/></svg>הליכה חופשית</span><span><svg class="ico" style="width:16px"><use href="#i-tour"/></svg>סיור מודרך</span><span><svg class="ico" style="width:16px"><use href="#i-pal"/></svg>4 סגנונות</span><span><svg class="ico" style="width:16px"><use href="#i-sun"/></svg>זריחה עד לילה</span></div>
   </div>
 </div>
 
+<script>
+// watchdog: if the 3D scene fails or takes too long, say so and offer a reload instead of a dead button
+(function () {
+  var L = function () { return document.querySelector('#intro .loading'); };
+  function fail(msg) {
+    var el = L(), i = document.getElementById('intro'); if (!el || !i || i.classList.contains('ready')) return;
+    el.innerHTML = msg + ' <a href="#" onclick="location.reload();return false" style="color:#2f8fa3;text-decoration:underline">רענון</a>';
+    el.style.opacity = 1;
+  }
+  window.addEventListener('error', function (e) { if (!/ResizeObserver/.test(e.message || '')) fail('הייתה תקלה בטעינת ההדמיה.'); });
+  window.addEventListener('unhandledrejection', function () { fail('הייתה תקלה בטעינת ההדמיה.'); });
+  setTimeout(function () { fail('הטעינה לוקחת יותר מהרגיל…'); }, 30000);
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('#enterBtn,#enterFull'), i = document.getElementById('intro');
+    if (b && i && !i.classList.contains('ready')) { window.__wantEnter = true; i.classList.add('waiting'); var el = L(); if (el && !/תקלה|רענון/.test(el.innerHTML)) el.textContent = 'טוען את הדירה… נכנסים אוטומטית'; }
+  }, true);
+})();
+</script>
 <script src="gallery.js"></script>
 <script type="module" src="main.js"></script>
 </body>
