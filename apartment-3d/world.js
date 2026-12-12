@@ -897,22 +897,7 @@ export function buildSurroundings(scene) {
     for (let x = x0; x <= x1 + 0.01; x += W / 5) { box(g, white, x - 0.35, x + 0.35, FLOOR_Y, FLOOR_Y + 6, z1 - 0.2, z1 + 0.25); box(g, white, x - 0.35, x + 0.35, FLOOR_Y, FLOOR_Y + 6, z0 - 0.25, z0 + 0.2); }
     box(g, white, x0 - 0.3, x1 + 0.3, FLOOR_Y + 5.6, FLOOR_Y + 6.2, z0 - 0.3, z1 + 0.3);
     if (notch) {
-      // recessed balcony stack in the south-west notch: glazed inner walls, white slabs, black edges, glass rails
-      const nx = notch.x, nz = notch.z, hh = Ht - 6, yc = FLOOR_Y + 6 + hh / 2;
-      const pN = new THREE.Mesh(new THREE.PlaneGeometry(nx - x0, hh), faceMat(facB, nx - x0, Ht)); pN.position.set((x0 + nx) / 2, yc, nz + 0.03); g.add(pN);
-      const pE = new THREE.Mesh(new THREE.PlaneGeometry(z1 - nz, hh), faceMat(facB, z1 - nz, Ht)); pE.rotation.y = -Math.PI / 2; pE.position.set(nx - 0.03, yc, (nz + z1) / 2); g.add(pE);
-      const unit = new THREE.BoxGeometry(1, 1, 1), nF2 = nF - 1;
-      const slabs = new THREE.InstancedMesh(unit, white, nF2), edges = new THREE.InstancedMesh(unit, blackM, nF2 * 2), rails = new THREE.InstancedMesh(unit, railGlass, nF2 * 2);
-      const m4 = new THREE.Matrix4(), q0 = new THREE.Quaternion(), V = (a, b, c) => new THREE.Vector3(a, b, c);
-      for (let i = 0; i < nF2; i++) {
-        const y = FLOOR_Y + 6 + i * FH + 0.15;
-        m4.compose(V((x0 + nx) / 2, y, (nz + z1) / 2), q0, V(nx - x0, 0.24, z1 - nz)); slabs.setMatrixAt(i, m4);
-        m4.compose(V((x0 + nx) / 2, y - 0.02, z1 - 0.05), q0, V(nx - x0 + 0.1, 0.42, 0.1)); edges.setMatrixAt(i * 2, m4);
-        m4.compose(V(x0 + 0.05, y - 0.02, (nz + z1) / 2), q0, V(0.1, 0.42, z1 - nz)); edges.setMatrixAt(i * 2 + 1, m4);
-        m4.compose(V((x0 + nx) / 2, y + 0.65, z1 - 0.08), q0, V(nx - x0, 1.0, 0.02)); rails.setMatrixAt(i * 2, m4);
-        m4.compose(V(x0 + 0.08, y + 0.65, (nz + z1) / 2), q0, V(0.02, 1.0, z1 - nz)); rails.setMatrixAt(i * 2 + 1, m4);
-      }
-      g.add(slabs, edges, rails);
+      // the master-bedroom wing protrudes past the building line; the rest of the facade stays flush
     } else {
       // corner balcony stack (south-west): glazed wall behind, L-shaped slabs per floor
       const bw = Math.min(8, W * 0.36), bd = Math.min(9, D * 0.3), P = 2.1;
