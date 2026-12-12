@@ -127,9 +127,11 @@ body.stylesOpen #joy,body.timeOpen #joy{display:none!important}
 #intro{position:fixed;inset:0;z-index:20;background:#f4efe7;color:#1d2328;overflow:hidden;transition:opacity 1.1s ease, transform 1.1s ease}
 #intro.gone{opacity:0;transform:scale(1.03);pointer-events:none}
 .iSlides{position:absolute;top:0;bottom:0;left:0;right:clamp(380px,38vw,560px);overflow:hidden;background:#cfd8dc}
-.iSlides i{position:absolute;inset:-4%;background-size:cover;background-position:center;opacity:0;animation:iSlide 24s infinite}
-.iSlides i:nth-child(2){animation-delay:6s}.iSlides i:nth-child(3){animation-delay:12s}.iSlides i:nth-child(4){animation-delay:18s}
-@keyframes iSlide{0%{opacity:0;transform:scale(1.08)}5%{opacity:1}25%{opacity:1}31%{opacity:0;transform:scale(1)}100%{opacity:0}}
+.iSlides i{position:absolute;inset:-4%;background-size:cover;background-position:center;opacity:0;animation:iSlide 36s infinite}
+.iSlides i:nth-child(2){animation-delay:6s}.iSlides i:nth-child(3){animation-delay:12s}.iSlides i:nth-child(4){animation-delay:18s}.iSlides i:nth-child(5){animation-delay:24s}.iSlides i:nth-child(6){animation-delay:30s}
+.iNote{position:absolute;right:16px;bottom:12px;z-index:1;color:rgba(255,255,255,.75);font-size:11px}
+.iPanel .iAbout{color:#5c666c;font-size:14.5px;line-height:1.65;margin:14px 0 0;max-width:420px}
+@keyframes iSlide{0%{opacity:0;transform:scale(1.08)}3%{opacity:1}17%{opacity:1}21%{opacity:0;transform:scale(1)}100%{opacity:0}}
 .iSlides::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,20,28,.0) 55%,rgba(244,239,231,.35) 100%),linear-gradient(0deg,rgba(8,16,22,.55),transparent 38%)}
 .iCap{position:absolute;left:34px;bottom:30px;z-index:1;color:#fff;font-size:12px;letter-spacing:3px;opacity:.9;direction:ltr}
 .iCap b{display:block;font:500 30px/1.1 'Frank Ruhl Libre',serif;letter-spacing:0;margin-top:6px}
@@ -200,7 +202,7 @@ body.stylesOpen #joy,body.timeOpen #joy{display:none!important}
   #toast{top:calc(80px + var(--st))}#toastName{font-size:28px}
   #walkHint{display:none}
   .introIn{flex-direction:column;gap:18px;text-align:center}
-  .iSlides{right:0;bottom:auto;height:42vh}.iPanel{top:42vh;width:100%;justify-content:flex-start;padding:22px 24px 24px}.iPanel h2{font-size:42px;margin-top:10px}.iAddr{margin:16px 0;padding:12px 0}.iStats{gap:20px;margin-bottom:18px}.iStats b{font-size:24px}#enterBtn{align-self:stretch;justify-content:center}.feat{display:none}.iCap{left:18px;bottom:16px}.iCap b{font-size:22px}
+  .iSlides{right:0;bottom:auto;height:42vh}.iPanel{top:42vh;width:100%;justify-content:flex-start;padding:22px 24px 24px}.iPanel h2{font-size:42px;margin-top:10px}.iAddr{margin:16px 0;padding:12px 0}.iStats{gap:20px;margin-bottom:18px}.iStats b{font-size:24px}#enterBtn{align-self:stretch;justify-content:center}.feat{display:none}.iPanel .iAbout{font-size:13px;margin-top:8px}.iNote{display:none}.iCap{left:18px;bottom:16px}.iCap b{font-size:22px}
   .lbBtn{width:44px;height:44px}
 }
 @media (min-width: 761px) { #btnStyles,#btnTime{display:none!important} }
@@ -323,16 +325,20 @@ body.stylesOpen #joy,body.timeOpen #joy{display:none!important}
 
 <div id="intro">
   <div class="iSlides">
+    <i style="background-image:url(refs/sarfati/seapark_3.jpg)"></i>
     <i style="background-image:url(renders/designer-terrace-18_5.jpg)"></i>
-    <i style="background-image:url(renders/ext-ground.jpg)"></i>
+    <i style="background-image:url(refs/sarfati/seapark_4.jpg)"></i>
     <i style="background-image:url(renders/designer-living-21_5.jpg)"></i>
+    <i style="background-image:url(refs/sarfati/seapark_6.jpg)"></i>
     <i style="background-image:url(renders/designer-pool.jpg)"></i>
-    <div class="iCap">BAT YAM · SEA PARK<b>Penthouse</b></div>
+    <div class="iCap">SARFATI · SEA &amp; PARK<b>Penthouse, Bat Yam</b></div>
+    <div class="iNote">הדמיות חוץ: צרפתי שמעון · להמחשה בלבד</div>
   </div>
   <div class="iPanel">
     <div class="k">פרויקט צרפתי · פארק הים</div>
     <h2>הפנטהאוז</h2>
     <h3>קומה עליונה, בריכה פרטית ומרפסות אל הים</h3>
+    <p class="iAbout">בלב פארק שכונתי של כ־12 דונם עם בריכה אקולוגית, כ־500 מ׳ מחוף הים. ארבעה מגדלים בני 23 קומות בתכנון טיטו–אומן אדריכלים.</p>
     <div class="iAddr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><div><b>יהורם גאון 14, בת ים</b><small>שכונת פארק הים</small></div></div>
     <div class="iStats"><div><b id="iIn">—</b>מ״ר פנים</div><div><b id="iOut">—</b>מ״ר מרפסות</div><div><b id="iRooms">—</b>חללים</div></div>
     <button id="enterBtn">כניסה לסיור בדירה <svg class="ico" style="width:18px;height:18px"><use href="#i-next"/></svg></button>

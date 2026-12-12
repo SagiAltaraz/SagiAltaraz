@@ -2,6 +2,10 @@
 window.GALLERY = [
 {"group": "הדמיות פוטוריאליסטיות · Higgsfield", "title": "סלון – צילום מגזין", "src": "https://d8j0ntlcm91z4.cloudfront.net/user_3F4YUnkiD9RORTtZxvKXcAplUBC/hf_20261212_184500_0ac182f4-70ed-47dd-b9eb-c9edc86bd1c0.png"},
 {"group": "הדמיות פוטוריאליסטיות · Higgsfield", "title": "מרפסת הגג והבריכה בשקיעה", "src": "https://d8j0ntlcm91z4.cloudfront.net/user_3F4YUnkiD9RORTtZxvKXcAplUBC/hf_20261212_184626_dc6aa2ee-dbc2-4d83-b161-a2097aa1dfc4.png"},
+{"group": "הדמיות היזם · צרפתי SEA&PARK", "title": "קומות הפנטהאוז ומרפסות הגג מול הים", "src": "refs/sarfati/seapark_3.jpg"},
+{"group": "הדמיות היזם · צרפתי SEA&PARK", "title": "המגדלים מעל אגם הפארק", "src": "refs/sarfati/seapark_4.jpg"},
+{"group": "הדמיות היזם · צרפתי SEA&PARK", "title": "חזית המרפסות", "src": "refs/sarfati/seapark_5.jpg"},
+{"group": "הדמיות היזם · צרפתי SEA&PARK", "title": "המגדלים בדמדומים", "src": "refs/sarfati/seapark_6.jpg"},
 {"group": "הבניין מבחוץ", "title": "המגדל מהחצר", "src": "renders/ext-ground.jpg"},
 {"group": "הבניין מבחוץ", "title": "המגדל והפנטהאוז ממבט רחפן", "src": "renders/ext-drone.jpg"},
 {"group": "הבניין מבחוץ", "title": "הפנטהאוז והבריכה מלמעלה", "src": "renders/ext-roof.jpg"},
