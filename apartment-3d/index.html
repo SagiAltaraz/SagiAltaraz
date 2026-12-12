@@ -215,7 +215,9 @@ body.immersive #topbar{justify-content:flex-start}
   #toast{top:calc(80px + var(--st))}#toastName{font-size:28px}
   #walkHint{display:none}
   .introIn{flex-direction:column;gap:18px;text-align:center}
-  .iSlides{right:0;bottom:auto;height:42vh}.iPanel{top:42vh;width:100%;justify-content:flex-start;padding:22px 24px 24px}.iPanel h2{font-size:42px;margin-top:10px}.iAddr{margin:16px 0;padding:12px 0}.iStats{gap:20px;margin-bottom:18px}.iStats b{font-size:24px}#enterBtn{justify-content:center}.feat{display:none}.iPanel .iAbout{font-size:13px;margin-top:8px}.iNote{display:none}.iCap{left:18px;bottom:16px}.iCap b{font-size:22px}
+  .iSlides{right:0;bottom:auto;height:30vh;height:30svh}.iPanel{top:30vh;top:30svh;width:100%;justify-content:flex-start;padding:16px 22px calc(150px + var(--sb));overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .introBtns{position:fixed;left:0;right:0;bottom:0;z-index:3;padding:12px 18px calc(14px + var(--sb));background:linear-gradient(transparent,#f4efe7 22%);gap:8px!important}
+  .iPanel h3{font-size:18px}.iPanel h2{font-size:42px;margin-top:10px}.iAddr{margin:16px 0;padding:12px 0}.iStats{gap:20px;margin-bottom:18px}.iStats b{font-size:22px}.iAddr b{font-size:17px}#enterBtn{justify-content:center}.feat{display:none}.iPanel .iAbout{font-size:13px;margin-top:8px}.iNote{display:none}.iCap{left:18px;bottom:16px}.iCap b{font-size:22px}
   .lbBtn{width:44px;height:44px}
 }
 @media (min-width: 761px) { #btnStyles,#btnTime{display:none!important} }

@@ -621,6 +621,7 @@ document.addEventListener('fullscreenchange', syncFull); document.addEventListen
 $('#btnFull').onclick = () => toggleFull();
 $('#tourFull').onclick = () => toggleFull();
 $('#helpFull').onclick = () => { $('#help').classList.remove('show'); toggleFull(true); };
+$('.iSlides').onclick = () => { if ($('#intro').classList.contains('ready')) $('#enterBtn').onclick(); };
 $('#enterFull').onclick = () => { toggleFull(true); $('#enterBtn').onclick(); };
 $('#btnStyles').onclick = () => document.body.classList.toggle('stylesOpen');
 $('#btnTime').onclick = () => document.body.classList.toggle('timeOpen');
