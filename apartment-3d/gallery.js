@@ -20,7 +20,8 @@ window.GALLERY = [
 {"group": "הדמיות מהמודל · שקט חמים", "title": "במת הבריכה", "src": "renders/designer-pool.jpg"},
 {"group": "הדמיות מהמודל · שקט חמים", "title": "פינת גריל ומדרגות לבריכה", "src": "renders/designer-grill.jpg"},
 {"group": "הדמיות מהמודל · שקט חמים", "title": "רחצת הורים", "src": "renders/designer-ensuite.jpg"},
-{"group": "הדמיות מהמודל · שקט חמים", "title": "חדר רחצה", "src": "renders/designer-bath.jpg"},
+{"group": "הדמיות מהמודל · שקט חמים", "title": "חדר רחצה – ארון כביסה וכיור מרחף", "src": "renders/designer-bath.jpg"},
+{"group": "הדמיות מהמודל · שקט חמים", "title": "מבואה – נישה עם ספסל ומראה", "src": "renders/designer-entry.jpg"},
 {"group": "הדמיות מהמודל · כחול ותכלת", "title": "סלון", "src": "renders/azure-living.jpg"},
 {"group": "הדמיות מהמודל · כחול ותכלת", "title": "מטבח", "src": "renders/azure-kitchen.jpg"},
 {"group": "הדמיות מהמודל · כחול ותכלת", "title": "חדר הורים", "src": "renders/azure-master.jpg"},
@@ -37,6 +38,8 @@ window.GALLERY = [
 {"group": "רגעים ביום", "title": "סלון בלילה", "src": "renders/designer-living-21_5.jpg"},
 {"group": "רגעים ביום", "title": "פינת אוכל בלילה", "src": "renders/azure-dining-21_5.jpg"},
 {"group": "רגעים ביום", "title": "חדר הורים בבוקר", "src": "renders/designer-master-7_2.jpg"},
+ {"group": "הדמיות המעצבת (מקור)", "title": "מטבח ונישת הכניסה – עדכני", "src": "refs/d11.jpg"},
+ {"group": "הדמיות המעצבת (מקור)", "title": "קיר טלוויזיה, אח וויטרינה – עדכני", "src": "refs/d12.jpg"},
  {
   "group": "הדמיות המעצבת (מקור)",
   "title": "סלון – קיר טלוויזיה ואח",

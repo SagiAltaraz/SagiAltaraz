@@ -12,7 +12,7 @@ export const STYLES = [
       wall:    { g: ['plaster', '#f3f0eb'], tile: 2.5, r: 0.92 },
       ceiling: { c: '#f6f5f2', r: 0.95 },
       feature: { g: ['wave', '#ece6dc', 31, 9], tile: 3.2, r: 0.85, bs: 6 },
-      cab:     { c: '#cfc8be', r: 0.55 },
+      cab:     { c: '#e9e6e1', r: 0.5 },
       cabDark: { c: '#8c7e70', r: 0.5 },
       flute:   { g: ['flute', '#ccc5bb', 12], tile: 0.3, r: 0.6, bs: 2 },
       stone:   { g: ['marble', '#efece7', '#8e9ea6', 21, { base2: '#d4dde0', freq: 2.2, sharp: 14 }], tile: 1.6, r: 0.18 },
@@ -21,7 +21,7 @@ export const STYLES = [
       fabric2: { g: ['boucle', '#9b8f82', 42], tile: 0.25, r: 0.95, bs: 3, sheen: 0.5 },
       linen:   { c: '#ebe3d8', r: 0.9, sheen: 0.4 },
       wood:    { g: ['planks', '#a88f76', '#c4ad94', 13, 3], tile: 1.2, r: 0.55 },
-      metal:   { c: '#b4693f', r: 0.32, m: 0.9 },
+      metal:   { c: '#8a7c66', r: 0.34, m: 0.85 },
       dark:    { c: '#2a2826', r: 0.4, m: 0.3 },
       // blue-green onyx from the site photos: cloudy grey-mint veins, rust-gold flecks, 60x120 slabs, thin grout
       bathWall:{ g: ['tiles', '#466b6c', '#c9d8d3', '#2a4446', 77, 1, 2, { base2: '#5f8582', freq: 1.2, turb: 11, sharp: 6, amt: 0.6, smoke: 0.55, spots: '#9c7a4a', spotAmt: 0.55, spotsNearVein: true, grout: 2 }], tile: 1.2, r: 0.08 },

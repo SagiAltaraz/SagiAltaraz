@@ -353,8 +353,9 @@ export function buildWorld(scene, M, opts = {}) {
     const feat = new THREE.Mesh(worldUV(new THREE.BoxGeometry(fw, H - 0.02, 0.02), fw, H, 0.02), M.feature);
     feat.rotation.y = -Math.PI / 2; feat.position.set(WX(1383), H / 2, WZ((1426 + 1773) / 2)); feat.receiveShadow = true; out.shell.add(feat);
     const tv = B.tv(1.7); tv.position.y = 1.0; put(tv, 1380, 1605, 'W', false);
+    const greige = new THREE.MeshStandardMaterial({ color: 0xcfc9c0, roughness: 0.55 }); out.extraMats.push(greige);
     const con = new THREE.Group(); con.userData.size = [3.15, 0.45];
-    bx(con, M.cab, 2.45, 0.3, 0.45, 0.35, 0.32);
+    bx(con, greige, 2.45, 0.3, 0.45, 0.35, 0.32);
     for (let i = 1; i < 3; i++) bx(con, plinth, 0.004, 0.28, 0.004, 0.35 - 1.225 + 2.45 * i / 3, 0.33, 0.226, false);
     // open log niche
     const nx = -1.25; bx(con, M.cabDark, 0.7, 0.02, 0.45, nx, 0.32); bx(con, M.cabDark, 0.7, 0.02, 0.45, nx, 0.6); bx(con, M.cabDark, 0.02, 0.3, 0.45, nx - 0.34, 0.32);
@@ -367,7 +368,7 @@ export function buildWorld(scene, M, opts = {}) {
     const sh = B.shelves(1.08, H - 0.66, 0.36, 4, 2, { stagger: true }); sh.position.y = 0.64; put(sh, 1346, 1828, 'W', false);
     // fireplace
     const fp = new THREE.Group(); fp.userData.size = [1.55, 0.38];
-    bx(fp, M.cab, 1.55, 0.64, 0.38, 0, 0);
+    bx(fp, greige, 1.55, 0.64, 0.38, 0, 0);
     bx(fp, M.dark, 1.3, 0.28, 0.02, 0, 0.26, 0.17, false);
     const fbx = new THREE.Mesh(new THREE.BoxGeometry(1.28, 0.27, 0.05), new THREE.MeshStandardMaterial({ color: 0x050505, roughness: 0.9 })); fbx.position.set(0, 0.395, 0.18); fp.add(fbx);
     const ftex = GEN.flame();
@@ -464,7 +465,7 @@ export function buildWorld(scene, M, opts = {}) {
     const X = (cm) => (cm - 901.5) / 100;
     bx(tw, M.cab, 0.85, 0.84, 0.6, X(757), 0.06); bx(tw, M.kstone, 0.85, 0.04, 0.64, X(757), 0.9, 0.02);
     bx(tw, M.kstone, 0.85, 0.55, 0.02, X(757), 0.94, -0.3);
-    bx(tw, M.cabDark, 0.85, 1.0, 0.38, X(757), 1.55, -0.12); bx(tw, smoke, 0.82, 0.96, 0.006, X(757), 1.57, 0.075, false);
+    bx(tw, M.metal, 0.85, 1.0, 0.38, X(757), 1.55, -0.12); bx(tw, M.cab, 0.81, 0.96, 0.36, X(757), 1.57, -0.13); bx(tw, glass, 0.82, 0.96, 0.006, X(757), 1.57, 0.075, false); bx(tw, M.metal, 0.012, 0.96, 0.012, X(757), 1.57, 0.075, false);
     for (let i = 0; i < 2; i++) { bx(tw, glass, 0.8, 0.008, 0.33, X(757), 1.85 + i * 0.32, -0.12, false); for (let k = 0; k < 5; k++) { const wg = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.025, 0.12, 10, 1, true), lampGlass); wg.position.set(X(725) + k * 0.15, 1.6 + i * 0.32 + 0.07, -0.12); tw.add(wg); } }
     bx(tw, led, 0.008, 0.95, 0.008, X(718), 1.57, 0.03, false);
     const tall = (x0, x1, kind) => {
@@ -475,9 +476,11 @@ export function buildWorld(scene, M, opts = {}) {
         bx(tw, steel, w - 0.12, 0.015, 0.03, cx, 1.36, 0.35);
       }
       if (kind === 'fridge') {
-        bx(tw, steel, w - 0.03, 1.9, 0.02, cx, 0.06, 0.335);
-        bx(tw, M.dark, 0.004, 1.9, 0.024, cx, 0.06, 0.336, false);
-        for (const s of [-1, 1]) bx(tw, steel, 0.02, 0.9, 0.04, cx + s * 0.05, 0.75, 0.36);
+        bx(tw, ceramic, w - 0.03, 1.9, 0.02, cx, 0.06, 0.335);
+        bx(tw, plinth, 0.004, 1.9, 0.024, cx, 0.06, 0.336, false);
+        bx(tw, plinth, w - 0.03, 0.004, 0.024, cx, 1.96, 0.336, false);
+        for (const s of [-1, 1]) bx(tw, steel, 0.018, 1.0, 0.04, cx + s * 0.045, 0.85, 0.36);
+        bx(tw, M.dark, 0.12, 0.2, 0.012, cx + 0.2, 1.05, 0.347, false); // water dispenser
       }
       if (kind === 'pantry') bx(tw, M.dark, 0.012, 0.4, 0.01, cx - w / 2 + 0.06, 1.0, 0.335, false);
     };
@@ -498,8 +501,8 @@ export function buildWorld(scene, M, opts = {}) {
         bx(g, M.metal, 0.02, 0.98, 0.02, s * 0.18, 0, -0.14); bx(g, M.metal, 0.02, 0.66, 0.02, s * 0.18, 0, 0.16);
         bx(g, M.metal, 0.02, 0.02, 0.32, s * 0.18, 0.25, 0.01); bx(g, M.metal, 0.12, 0.01, 0.04, s * 0.18, 0, 0.16);
       }
-      cyl(g, M.fabric2, 0.21, 0.04, 0, 0.66, 0, 32);
-      rb(g, M.metal, 0.4, 0.12, 0.03, 0, 0.88, -0.15, 0.015);
+      rb(g, M.fabric, 0.44, 0.06, 0.4, 0, 0.66, 0, 0.03);
+      rb(g, M.fabric, 0.44, 0.2, 0.05, 0, 0.8, -0.17, 0.025);
       return g;
     };
     for (const x of [905, 975, 1045]) put(stool(), x, 1500, 'N');
@@ -508,7 +511,19 @@ export function buildWorld(scene, M, opts = {}) {
 
   // ================= ENTRY =================
   {
-    const cl = B.wardrobe(1.8, 0.66, H - 0.05, 4);
+    const cl = grp(1.8, 0.66), D = 0.66, NX0 = -0.45, NX1 = 0.3, NT = 2.02;
+    bx(cl, M.cab, NX0 + 0.9, H - 0.05, D, (-0.9 + NX0) / 2, 0);
+    bx(cl, M.cab, 0.9 - NX1, H - 0.05, D, (NX1 + 0.9) / 2, 0);
+    bx(cl, M.cab, NX1 - NX0, H - 0.05 - NT, D, (NX0 + NX1) / 2, NT);
+    bx(cl, M.cab, NX1 - NX0, 0.02, D, (NX0 + NX1) / 2, 0);
+    for (const x of [-0.675, 0.6]) bx(cl, plinth, 0.004, H - 0.07, 0.004, x, 0.01, D / 2 + 0.001, false);
+    bx(cl, plinth, NX1 - NX0, 0.004, 0.004, (NX0 + NX1) / 2, NT + 0.33, D / 2 + 0.001, false);
+    bx(cl, M.cab, NX1 - NX0, NT, 0.02, (NX0 + NX1) / 2, 0, -D / 2 + 0.01);
+    const em = new THREE.Mesh(new THREE.BoxGeometry(NX1 - NX0 - 0.08, 1.0, 0.01), mirror); em.position.set((NX0 + NX1) / 2, 1.5, -D / 2 + 0.03); cl.add(em);
+    bx(cl, M.kstone, NX1 - NX0 + 0.3, 0.07, 0.5, (NX0 + NX1) / 2 + 0.15, 0.45, -D / 2 + 0.25);
+    bx(cl, led, NX1 - NX0 - 0.04, 0.008, 0.01, (NX0 + NX1) / 2, NT - 0.01, 0.2, false);
+    bx(cl, led, NX1 - NX0 + 0.25, 0.008, 0.01, (NX0 + NX1) / 2 + 0.15, 0.445, -0.05, false);
+    for (const [x, z] of [[-0.3, -0.05], [-0.2, -0.08], [0.05, -0.02], [0.13, -0.05]]) rb(cl, M.dark, 0.08, 0.09, 0.24, x, 0.02, z, 0.03);
     put(cl, 1293, 1212, 'S');
     const pl = B.plant(1.3, 0.18); put(pl, 1360, 1460, 'S');
   }
@@ -624,12 +639,44 @@ export function buildWorld(scene, M, opts = {}) {
     boxCm(out.shell, 1297, 646, 1420, 648, 0, 2.1, glass, false); out.blockers.push([1290, 642, 1480, 725]);
     boxCm(out.shell, 1297, 700, 1472, 719, 0.004, 0.42, M.bathFloor, false); // bench step
     const sh = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.01, 24), steel); sh.position.set(WX(1385), H - 0.05, WZ(680)); out.ceiling.add(sh);
-    const vt = new THREE.Group(); vt.userData.size = [1.0, 0.48];
-    bx(vt, M.wood, 1.0, 0.4, 0.48, 0, 0.45); bx(vt, M.stone, 1.02, 0.03, 0.5, 0, 0.85);
-    const basin = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.1, 0.36), ceramic); basin.position.set(0, 0.93, 0.02); vt.add(basin);
-    const mr = new THREE.Mesh(new RoundedBoxGeometry(0.85, 0.85, 0.02, 4, 0.42), mirror); mr.position.set(0, 1.65, -0.24); vt.add(mr);
-    put(vt, 1450, 515, 'W');
-    const wc = new THREE.Group(); wc.userData.size = [0.38, 0.55]; rb(wc, ceramic, 0.37, 0.3, 0.53, 0, 0.32, 0.02, 0.15); put(wc, 1446, 605, 'W');
+    // east wall, north->south (local x grows southwards): washer/dryer stack behind fluted bi-fold doors,
+    // cleaning column, 125 cm fluted vanity with integrated sink + tall arched mirror, wall-hung WC
+    const bw = grp(3.53, 0.62), Y = (cm) => (cm - 471.5) / 100;
+    const machine = (y) => {
+      bx(bw, ceramic, 0.6, 0.86, 0.56, Y(327.5), y, -0.02);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.025, 10, 32), steel); ring.position.set(Y(327.5), y + 0.4, 0.265); bw.add(ring);
+      const win = new THREE.Mesh(new THREE.CircleGeometry(0.15, 32), new THREE.MeshStandardMaterial({ color: 0x1b2328, roughness: 0.1, metalness: 0.3 })); win.position.set(Y(327.5), y + 0.4, 0.262); bw.add(win);
+      bx(bw, M.dark, 0.2, 0.05, 0.01, Y(312), y + 0.76, 0.262, false);
+    };
+    bx(bw, M.cab, 0.65, 0.02, 0.6, Y(327.5), 0); bx(bw, M.cab, 0.02, 2.3, 0.6, Y(296), 0); bx(bw, M.cab, 0.02, 2.3, 0.6, Y(359), 0);
+    machine(0.02); bx(bw, M.cab, 0.63, 0.05, 0.6, Y(327.5), 0.9); machine(0.95);
+    bx(bw, M.flute, 0.03, 0.04, 0.5, Y(327.5), 0.9, 0.0);
+    bx(bw, M.cab, 0.65, 0.45, 0.6, Y(327.5), 1.85); bx(bw, M.flute, 0.64, 0.43, 0.012, Y(327.5), 1.86, 0.306, false);
+    for (const k of [0, 1]) { // folded bi-fold doors, open against the north wall
+      const d = new THREE.Mesh(worldUV(new THREE.BoxGeometry(0.31, 1.8, 0.02), 0.31, 1.8, 0.02), M.flute);
+      d.position.set(Y(297) + 0.03 + k * 0.05, 0.95, 0.31 + 0.15 - k * 0.02); d.rotation.y = k ? -1.35 : -1.2; d.castShadow = true; bw.add(d);
+    }
+    bx(bw, M.cab, 0.29, 2.3, 0.6, Y(376.5), 0); bx(bw, M.flute, 0.28, 2.28, 0.012, Y(376.5), 0.01, 0.306, false);
+    bx(bw, M.metal, 0.012, 0.3, 0.02, Y(389), 1.0, 0.315);
+    // vanity
+    const vx = Y(455.5);
+    bx(bw, M.cab, 1.25, 0.58, 0.5, vx, 0.27, -0.06);
+    for (const [a, w] of [[-0.415, 0.41], [0, 0.4], [0.415, 0.4]]) bx(bw, M.flute, w - 0.01, 0.56, 0.012, vx + a, 0.28, 0.196, false);
+    bx(bw, led, 1.2, 0.008, 0.01, vx, 0.262, 0.15, false);
+    bx(bw, M.stone, 1.27, 0.04, 0.52, vx, 0.85, -0.05);
+    bx(bw, M.dark, 0.32, 0.006, 0.3, vx + 0.4, 0.887, -0.05, false); // integrated sink
+    const sp = new THREE.Group(); sp.position.set(vx + 0.4, 1.05, -0.27); bw.add(sp);
+    bx(sp, M.metal, 0.012, 0.012, 0.18, 0, 0, 0.09); bx(sp, M.metal, 0.05, 0.05, 0.01, 0.07, -0.02, 0.005);
+    const amir = new THREE.Mesh(new RoundedBoxGeometry(0.45, 1.4, 0.02, 6, 0.2), mirror); amir.position.set(vx + 0.4, 1.75, -0.265); bw.add(amir);
+    bx(bw, led, 0.008, 1.3, 0.008, vx + 0.4 - 0.235, 1.1, -0.262, false);
+    // wall-hung WC with concealed cistern, flush plate and a small cabinet above
+    const wx = Y(584);
+    bx(bw, M.bathWall2, 1.0, 1.15, 0.2, wx, 0, -0.21);
+    bx(bw, M.stone, 1.0, 0.03, 0.22, wx, 1.15, -0.2);
+    bx(bw, ceramic, 0.2, 0.13, 0.012, wx, 0.92, -0.105);
+    rb(bw, ceramic, 0.37, 0.3, 0.53, wx, 0.32, 0.12, 0.15);
+    bx(bw, M.cab, 0.7, 0.55, 0.25, wx, 1.65, -0.18); bx(bw, plinth, 0.7, 0.004, 0.004, wx, 1.93, -0.05, false);
+    put(bw, 1444, 471.5, 'W');
   }
   // guest WC
   {
