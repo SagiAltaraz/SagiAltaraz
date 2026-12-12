@@ -419,29 +419,62 @@ export function buildWorld(scene, M, opts = {}) {
     for (const z of [-0.65, 0.65]) rb(t, M.stone, 0.42, 0.72, 0.42, 0, 0, z, 0.2);
     t.add(B.vase(0.12, 0.25, 0, 0.755, 0));
     put(t, 865, 1722, 'S');
+    const chairM = new THREE.MeshStandardMaterial({ color: 0xc9bcab, roughness: 0.6 }); out.extraMats.push(chairM);
     const chair = () => {
       const g = grp(0.52, 0.52);
-      for (const s of [-1, 1]) { bx(g, M.wood, 0.05, 0.78, 0.05, s * 0.22, 0, -0.2); bx(g, M.wood, 0.05, 0.45, 0.05, s * 0.22, 0, 0.2); bx(g, M.wood, 0.05, 0.05, 0.44, s * 0.22, 0.3, 0); }
-      rb(g, M.fabric2, 0.5, 0.08, 0.48, 0, 0.44, 0.01, 0.03);
-      rb(g, M.wood, 0.52, 0.2, 0.06, 0, 0.62, -0.22, 0.03);
+      for (const s of [-1, 1]) { bx(g, chairM, 0.06, 0.74, 0.06, s * 0.22, 0, -0.2); bx(g, chairM, 0.06, 0.45, 0.06, s * 0.22, 0, 0.2); bx(g, chairM, 0.06, 0.06, 0.44, s * 0.22, 0.3, 0); }
+      rb(g, M.linen, 0.5, 0.08, 0.48, 0, 0.44, 0.01, 0.03);
+      rb(g, chairM, 0.52, 0.2, 0.08, 0, 0.6, -0.2, 0.04);
       return g;
     };
     for (const y of [1617, 1687, 1757, 1827]) { put(chair(), 788, y, 'E'); put(chair(), 942, y, 'W'); }
     const ch = B.chandelier(1.5); ch.position.set(WX(865), 0, WZ(1722)); out.ceiling.add(ch);
-    // wine vitrine on the facade wall
-    const v = new THREE.Group(); v.userData.size = [1.06, 0.5];
-    bx(v, M.cabDark, 1.06, H - 0.03, 0.5, 0, 0);
-    bx(v, M.dark, 1.0, H - 0.1, 0.42, 0, 0.04, -0.02);
-    bx(v, M.stone, 0.98, 0.5, 0.02, 0, 1.15, -0.22);
-    bx(v, M.stone, 0.98, 0.02, 0.42, 0, 1.15, 0);
-    for (const [yy, rows] of [[0.15, 2], [1.7, 3]]) for (let r = 0; r < rows; r++) {
-      const y = yy + r * 0.32; bx(v, glass, 0.96, 0.008, 0.4, 0, y, -0.02, false);
-      for (let k = 0; k < 6; k++) { const wg = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.01, 0.18, 12, 1, true), lampGlass); wg.position.set(-0.38 + k * 0.15, y + 0.1, -0.02); v.add(wg); }
+    // drinks vitrine on the facade wall (designer render): champagne frame, two lit glass columns,
+    // onyx-backed bottle niche in the middle, glassware on glass shelves
+    const v = grp(1.04, 0.46), VH = H - 0.02;
+    const N0 = 1.0, N1 = 1.55;                                       // bottle niche between wine fridge and glass cabinet
+    const warm = new THREE.MeshStandardMaterial({ color: 0xcdbfa6, roughness: 0.55, emissive: 0x3a2e1c, emissiveIntensity: 0.35 }); out.extraMats.push(warm);
+    // open carcass: back, sides, top (front left open for the glass doors)
+    bx(v, M.metal, 1.04, VH, 0.03, 0, 0, -0.215); bx(v, M.metal, 0.04, VH, 0.46, -0.5, 0); bx(v, M.metal, 0.04, VH, 0.46, 0.5, 0);
+    bx(v, M.metal, 1.04, 0.05, 0.46, 0, VH - 0.05);
+    bx(v, warm, 0.96, VH - 0.15, 0.01, 0, 0.1, -0.195, false);      // lit champagne back
+    for (const s2 of [-1, 1]) bx(v, warm, 0.01, VH - 0.15, 0.4, s2 * 0.475, 0.1, 0, false);
+    bx(v, M.cab, 1.0, 0.1, 0.44, 0, 0);                              // plinth
+    // wine fridge in the lower part
+    const WF1 = N0 - 0.03;
+    bx(v, M.dark, 0.96, WF1 - 0.1, 0.4, 0, 0.1, -0.02);
+    const cold = new THREE.MeshStandardMaterial({ color: 0x0c0f12, roughness: 0.4, emissive: 0x9fc7ff, emissiveIntensity: 0.0 });
+    for (let r = 0; r < 5; r++) for (let k = 0; k < 7; k++) {
+      const b = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.3, 10), new THREE.MeshStandardMaterial({ color: [0x1d3322, 0x2b1210, 0x14161a][(r + k) % 3], roughness: 0.25 }));
+      b.rotation.x = Math.PI / 2; b.position.set(-0.39 + k * 0.13, 0.2 + r * 0.15, 0.0); v.add(b);
     }
-    for (let k = 0; k < 4; k++) { const b = cyl(v, new THREE.MeshStandardMaterial({ color: [0x2a1810, 0x16301c, 0x3a0d12, 0x111][k], roughness: 0.2 }), 0.035, 0.3, -0.3 + k * 0.12, 1.17, -0.08, 12); b.castShadow = true; }
-    for (const s of [-1, 1]) bx(v, led, 0.008, H - 0.2, 0.008, s * 0.49, 0.06, 0.2, false);
-    bx(v, smoke, 0.5, H - 0.12, 0.006, -0.25, 0.05, 0.25, false); bx(v, smoke, 0.5, H - 0.12, 0.006, 0.25, 0.05, 0.25, false);
+    for (let r = 0; r < 5; r++) bx(v, steel, 0.94, 0.01, 0.36, 0, 0.155 + r * 0.15, 0.0, false);
+    bx(v, led, 0.9, 0.006, 0.01, 0, WF1 - 0.03, 0.16, false);
+    bx(v, steel, 0.96, WF1 - 0.1, 0.02, 0, 0.1, 0.205); // stainless door frame
+    const tint = new THREE.MeshStandardMaterial({ color: 0x223038, roughness: 0.05, metalness: 0.4, transparent: true, opacity: 0.38 });
+    const dg = new THREE.Mesh(new THREE.BoxGeometry(0.88, WF1 - 0.18, 0.012), tint); dg.position.set(0, 0.1 + (WF1 - 0.1) / 2, 0.218); v.add(dg);
+    bx(v, M.dark, 0.88, WF1 - 0.18, 0.01, 0, 0.14, 0.205, false).visible = false;
+    bx(v, steel, 0.5, 0.02, 0.03, 0, WF1 - 0.08, 0.235);           // handle
+    bx(v, M.metal, 1.0, 0.03, 0.44, 0, N0 - 0.03); bx(v, M.metal, 1.0, 0.03, 0.44, 0, N1);
+    bx(v, M.stone, 0.96, N1 - N0, 0.02, 0, N0, -0.2);               // onyx/marble back
+    bx(v, M.stone, 0.96, 0.03, 0.4, 0, N0, -0.01);                  // stone shelf
+    bx(v, led, 0.94, 0.006, 0.01, 0, N1 - 0.012, 0.15, false);
+    for (let k = 0; k < 3; k++) { const b = cyl(v, new THREE.MeshStandardMaterial({ color: [0x16301c, 0x2a1810, 0x111111][k], roughness: 0.15 }), 0.036, 0.32, -0.38 + k * 0.1, N0 + 0.03, -0.06, 12); b.castShadow = true; }
+    cyl(v, glass, 0.06, 0.14, -0.08, N0 + 0.03, -0.02, 16);
+    const shelvesAt = [N1 + 0.03, N1 + 0.3, N1 + 0.57, N1 + 0.84];
+    for (const y of shelvesAt) {
+      bx(v, glass, 0.94, 0.008, 0.38, 0, y, -0.02, false);
+      for (let k = 0; k < 6; k++) {
+        const x = -0.4 + k * 0.16 + (k > 2 ? 0.02 : 0);
+        const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.012, 0.1, 12, 1, true), lampGlass); bowl.position.set(x, y + 0.15, -0.05); v.add(bowl);
+        const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.003, 0.003, 0.1, 6), lampGlass); stem.position.set(x, y + 0.058, -0.05); v.add(stem);
+      }
+    }
+    bx(v, M.metal, 0.02, VH - N1 - 0.08, 0.02, 0, N1 + 0.03, 0.22);  // centre mullion between the two glass doors
+    for (const s2 of [-1, 1]) { bx(v, led, 0.008, VH - N1 - 0.1, 0.008, s2 * 0.465, N1 + 0.03, 0.17, false); bx(v, glass, 0.48, VH - N1 - 0.08, 0.006, s2 * 0.25, N1 + 0.03, 0.225, false); }
     put(v, 714, 1595, 'E');
+    // two ceiling spots over the vitrine
+    for (const yy of [1570, 1620]) { const sp = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.1, 16), M.cab); sp.position.set(WX(735), H - 0.05, WZ(yy)); out.ceiling.add(sp); }
     put(B.plant(1.9, 0.24), 725, 1900, 'S');
   }
   addCurtain(696, 1675, 0.6, 'E'); addCurtain(696, 1865, 0.6, 'E');

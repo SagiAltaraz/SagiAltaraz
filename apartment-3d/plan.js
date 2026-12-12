@@ -59,8 +59,9 @@ export const OPENINGS = [
   { r:[669,850,688,1086], sill:0.45, head:2.45 },                      // study
   { r:[669,1188,688,1540], sill:0.95, head:2.45 },                     // kitchen
   { r:[669,1650,688,1887], sill:0,   head:2.5 },                       // dining
-  { r:[733,1932,1364,1948], sill:0,  head:2.5, open:[1060,1230] },     // living -> terrace (sliding, open)
+  { r:[733,1932,1000,1948], sill:0,  head:2.5 },                     // living -> terrace: 2 sliding panels (west pair)
+  { r:[1100,1932,1364,1948], sill:0, head:2.5, open:[1232,1364] },   // 2 sliding panels (east pair), one slid open
 ];
 // Solid wall fillers along the glazed facade (cm)
-export const FILLERS = [[669,1540,688,1650]];
+export const FILLERS = [[669,1540,688,1650], [1000,1930,1100,1950]]; // + ~1 m structural column between the two pairs of sliding doors
 export const H = 2.75;
