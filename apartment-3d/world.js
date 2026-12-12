@@ -921,8 +921,22 @@ export function buildSurroundings(scene) {
     }
     return g;
   }
-  makeTower(2.8, 1.0, 22, 30, -0.36, false);
-  makeTower(46, -4, 22, 28, -6.5, true);
+  // our penthouse sits on the west (left) half of the top floor, flush with the tower's west and north faces;
+  // the neighbour's penthouse fills the east half (massing only)
+  const TX0 = WX(200), TX1 = TX0 + 32, TZ0 = WZ(70), TZ1 = WZ(2462);
+  makeTower((TX0 + TX1) / 2, (TZ0 + TZ1) / 2, TX1 - TX0, TZ1 - TZ0, -0.36, false);
+  makeTower(TX1 + 26, -2, 22, 28, -6.5, true);
+  {
+    const g = new THREE.Group(); scene.add(g);
+    const nb = [[WX(1520), TX1, TZ0, WZ(1950)], [WX(1812), TX1, WZ(1950), TZ1]];
+    for (const [a, b, c, d] of nb) {
+      box(g, darkGlass, a + 0.3, b - 0.3, -0.36, H - 0.2, c + 0.3, d - 0.3);
+      box(g, white, a, b, H - 0.2, H + 0.35, c, d);
+      for (let x = a + 3; x < b - 1; x += 3.2) { box(g, white, x - 0.18, x + 0.18, -0.36, H - 0.2, d - 0.35, d - 0.05); box(g, white, x - 0.18, x + 0.18, -0.36, H - 0.2, c + 0.05, c + 0.35); }
+    }
+    // the neighbour's own roof terrace edge on the east: white parapet
+    box(g, white, TX1 - 0.25, TX1, -0.36, 1.1, TZ0, TZ1);
+  }
   env.towerMat = { set emissiveIntensity(v) { for (const m of towerMats) m.emissiveIntensity = v; } };
 
   // ---- ground: courtyard paving, lawns, planting, the stone-column pergola between the towers, young trees
@@ -930,21 +944,21 @@ export function buildSurroundings(scene) {
     const G0 = FLOOR_Y + 0.03;
     const pav = GEN.tiles('#cfc8ba', '#cfc8ba', '#a9a294', 31, 4, 4, false);
     pav.map.repeat.set(30, 30);
-    const paving = new THREE.Mesh(new THREE.PlaneGeometry(110, 110), new THREE.MeshStandardMaterial({ map: pav.map, roughness: 0.95 }));
-    paving.rotation.x = -Math.PI / 2; paving.position.set(24, G0, 0); scene.add(paving);
+    const paving = new THREE.Mesh(new THREE.PlaneGeometry(140, 110), new THREE.MeshStandardMaterial({ map: pav.map, roughness: 0.95 }));
+    paving.rotation.x = -Math.PI / 2; paving.position.set(TX1, G0, 0); scene.add(paving);
     const lawnM = new THREE.MeshStandardMaterial({ color: 0x6f9a3e, roughness: 1 });
-    for (const [x0, x1, z0, z1] of [[-24, -12, -30, 34], [-12, 70, 22, 34], [17, 31, -30, -12], [17, 31, 12, 22], [62, 72, -30, 22], [-12, 70, -36, -20]]) {
+    for (const [x0, x1, z0, z1] of [[-22, -10, -30, 34], [-10, 86, 17, 30], [TX1 + 3.5, TX1 + 14, -30, -12], [TX1 + 3.5, TX1 + 14, 12, 17], [TX1 + 38, TX1 + 48, -30, 17], [-10, 86, -36, -16]]) {
       const l = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0), lawnM); l.rotation.x = -Math.PI / 2; l.position.set((x0 + x1) / 2, G0 + 0.02, (z0 + z1) / 2); scene.add(l);
     }
     const stone = new THREE.MeshStandardMaterial({ color: 0xd8cbb3, roughness: 0.9 });
     const g = new THREE.Group(); scene.add(g);
     // pergola: two rows of stone columns with a flat black canopy, running between the towers
-    for (let z = -10; z <= 10; z += 4) for (const x of [19.5, 28.5]) box(g, stone, x - 0.4, x + 0.4, FLOOR_Y, FLOOR_Y + 4.4, z - 0.4, z + 0.4);
-    box(g, blackM, 18.6, 29.4, FLOOR_Y + 4.4, FLOOR_Y + 4.75, -10.8, 10.8);
+    for (let z = -10; z <= 10; z += 4) for (const x of [TX1 + 5.5, TX1 + 13.5]) box(g, stone, x - 0.4, x + 0.4, FLOOR_Y, FLOOR_Y + 4.4, z - 0.4, z + 0.4);
+    box(g, blackM, TX1 + 4.6, TX1 + 14.4, FLOOR_Y + 4.4, FLOOR_Y + 4.75, -10.8, 10.8);
     // planting beds: lavender greys and greens
     const shrubGeo = new THREE.IcosahedronGeometry(1, 1), shrubM = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, flatShading: true });
     const NS = 520, sh = new THREE.InstancedMesh(shrubGeo, shrubM, NS), R = rng(55), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), col = new THREE.Color();
-    const beds = [[-12, 16, 17, 20], [-12, 16, -18, -15.5], [31.5, 34.5, -16, 16], [-11.5, -9.5, -14, 16]];
+    const beds = [[-9, TX1 - 1, 15, 17], [-9, TX1 - 1, -13, -11.2], [TX1 + 1, TX1 + 3, -16, 16], [-9, -7.2, -10, 14]];
     for (let i = 0; i < NS; i++) {
       const b = beds[i % beds.length], s = 0.35 + R() * 0.45;
       m4.compose(new THREE.Vector3(b[0] + R() * (b[1] - b[0]), G0 + s * 0.5, b[2] + R() * (b[3] - b[2])), q, new THREE.Vector3(s, s * 0.8, s));
@@ -953,7 +967,7 @@ export function buildSurroundings(scene) {
     g.add(sh);
     // young trees on stakes
     const trunkM = new THREE.MeshStandardMaterial({ color: 0x6a5a48, roughness: 1 }), leafM = new THREE.MeshStandardMaterial({ color: 0x4d7a2e, roughness: 1 });
-    const spots = [[-14, 24], [-14, 10], [-14, -6], [-14, -20], [4, 26], [12, 26], [34, 26], [58, 24], [34, -22], [58, -26], [-2, -22], [10, -22], [16, 14], [32, 12], [16, -14], [32, -16]];
+    const spots = [[-13, 24], [-13, 10], [-13, -6], [-13, -20], [4, 22], [14, 22], [TX1 + 9, 24], [TX1 + 42, 22], [TX1 + 9, -22], [TX1 + 42, -24], [-2, -20], [10, -20], [TX1 + 3, 14], [TX1 + 13, 14], [TX1 + 3, -14], [TX1 + 13, -14]];
     for (const [x, z] of spots) {
       const h = 3.5 + R() * 2.5;
       const t = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.1, h, 6), trunkM); t.position.set(x, FLOOR_Y + h / 2, z); g.add(t);

@@ -280,7 +280,7 @@ function enterTop() {
 function enterExt() {
   stopTour();
   setMode('extfly'); setShell(false);
-  const tgt = new THREE.Vector3(8, -42, 4);
+  const tgt = new THREE.Vector3(12, -42, 2);
   orbit.target.copy(tgt);
   flyTo(new THREE.Vector3(-62, -58, 78), tgt, 2.6, () => { setMode('ext'); orbit.enabled = true; orbit.update(); });
 }
