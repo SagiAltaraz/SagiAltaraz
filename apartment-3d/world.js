@@ -446,7 +446,7 @@ export function buildWorld(scene, M, opts = {}) {
     // left counter along the window
     const lc = new THREE.Group(); lc.userData.size = [2.75, 0.64];
     bx(lc, M.cab, 2.75, 0.84, 0.6, 0, 0.06, -0.02); bx(lc, plinth, 2.7, 0.06, 0.55, 0, 0, -0.04, false);
-    bx(lc, M.stone, 2.75, 0.04, 0.64, 0, 0.9);
+    bx(lc, M.kstone, 2.75, 0.04, 0.64, 0, 0.9);
     for (let i = 1; i < 5; i++) bx(lc, plinth, 0.004, 0.82, 0.004, -1.375 + 2.75 * i / 5, 0.07, 0.282, false);
     bx(lc, plinth, 2.7, 0.004, 0.004, 0, 0.5, 0.282, false);
     const sink = bx(lc, M.dark, 0.55, 0.012, 0.4, -0.8, 0.936, 0, false);
@@ -458,8 +458,8 @@ export function buildWorld(scene, M, opts = {}) {
     // tall wall: glass upper + ovens + fridge + pantry
     const tw = new THREE.Group(); tw.userData.size = [3.73, 0.66];
     const X = (cm) => (cm - 901.5) / 100;
-    bx(tw, M.cab, 0.85, 0.84, 0.6, X(757), 0.06); bx(tw, M.stone, 0.85, 0.04, 0.64, X(757), 0.9, 0.02);
-    bx(tw, M.stone, 0.85, 0.55, 0.02, X(757), 0.94, -0.3);
+    bx(tw, M.cab, 0.85, 0.84, 0.6, X(757), 0.06); bx(tw, M.kstone, 0.85, 0.04, 0.64, X(757), 0.9, 0.02);
+    bx(tw, M.kstone, 0.85, 0.55, 0.02, X(757), 0.94, -0.3);
     bx(tw, M.cabDark, 0.85, 1.0, 0.38, X(757), 1.55, -0.12); bx(tw, smoke, 0.82, 0.96, 0.006, X(757), 1.57, 0.075, false);
     for (let i = 0; i < 2; i++) { bx(tw, glass, 0.8, 0.008, 0.33, X(757), 1.85 + i * 0.32, -0.12, false); for (let k = 0; k < 5; k++) { const wg = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.025, 0.12, 10, 1, true), lampGlass); wg.position.set(X(725) + k * 0.15, 1.6 + i * 0.32 + 0.07, -0.12); tw.add(wg); } }
     bx(tw, led, 0.008, 0.95, 0.008, X(718), 1.57, 0.03, false);
@@ -482,9 +482,9 @@ export function buildWorld(scene, M, opts = {}) {
     // island with waterfall end and floating LED
     const isl = new THREE.Group(); isl.userData.size = [2.5, 1.0];
     bx(isl, M.cab, 2.1, 0.86, 0.72, -0.17, 0.02, -0.12);
-    bx(isl, M.stone, 2.5, 0.05, 1.0, 0, 0.88);
-    bx(isl, M.stone, 0.05, 0.88, 1.0, 1.225, 0);
-    bx(isl, M.stone, 2.17, 0.84, 0.03, -0.035, 0.02, 0.245);
+    bx(isl, M.kstone, 2.5, 0.05, 1.0, 0, 0.88);
+    bx(isl, M.kstone, 0.05, 0.88, 1.0, 1.225, 0);
+    bx(isl, M.kstone, 2.17, 0.84, 0.03, -0.035, 0.02, 0.245);
     bx(isl, led, 2.4, 0.008, 0.01, 0, 0.865, 0.45, false);
     for (let i = 1; i < 4; i++) bx(isl, plinth, 0.004, 0.82, 0.004, -1.22 + 2.1 * i / 4, 0.03, -0.481, false);
     put(isl, 975, 1415, 'S');
@@ -586,6 +586,7 @@ export function buildWorld(scene, M, opts = {}) {
   // en-suite
   {
     // walk-in shower along the east wall, onyx on its three walls
+    boxCm(out.shell, 480, 628, 553, 827, 0.004, 0.008, M.bathWall, false); // onyx shower floor
     tileWall(553, 628, 556, 827, M.bathWall); tileWall(480, 625, 556, 628, M.bathWall); tileWall(480, 827, 556, 830, M.bathWall);
     tileWall(302, 625, 480, 628); tileWall(302, 827, 480, 830); tileWall(302, 628, 305, 827);
     boxCm(out.shell, 478, 628, 480, 770, 0, 2.1, glass, false); out.blockers.push([474, 625, 560, 772]);
@@ -617,7 +618,7 @@ export function buildWorld(scene, M, opts = {}) {
     // shower across the far (south) end: onyx on three sides, glass screen with an open end
     tileWall(1294, 719, 1475, 722, M.bathWall); tileWall(1472, 648, 1475, 719, M.bathWall); tileWall(1294, 648, 1297, 719, M.bathWall);
     boxCm(out.shell, 1297, 646, 1420, 648, 0, 2.1, glass, false); out.blockers.push([1290, 642, 1480, 725]);
-    boxCm(out.shell, 1297, 700, 1472, 719, 0.004, 0.42, M.bathWall, false); // bench step
+    boxCm(out.shell, 1297, 700, 1472, 719, 0.004, 0.42, M.bathFloor, false); // bench step
     const sh = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.01, 24), steel); sh.position.set(WX(1385), H - 0.05, WZ(680)); out.ceiling.add(sh);
     const vt = new THREE.Group(); vt.userData.size = [1.0, 0.48];
     bx(vt, M.wood, 1.0, 0.4, 0.48, 0, 0.45); bx(vt, M.stone, 1.02, 0.03, 0.5, 0, 0.85);
@@ -685,10 +686,53 @@ export function buildWorld(scene, M, opts = {}) {
     boxCm(O, dx1, 1900, dx1 + 22, 2480, -0.06, DH + 3.1, stoneClad); boxCm(O, 1420, 1930, dx1, dy0, -0.06, DH + 3.1, stoneClad);
     out.blockers.push([dx1 - 4, 1900, dx1 + 30, 2480], [1420, 1925, dx1 + 30, dy0 + 4]);
     // round black wall lights on the stone (photos)
-    for (const [x, y, f] of [[1560, dy0 + 1, 'S'], [1700, dy0 + 1, 'S'], [dx1 - 1, 2150, 'W'], [dx1 - 1, 2350, 'W'], [dx0 - 1, 2050, 'W'], [dx0 - 1, 2250, 'W']]) {
+    for (const [x, y, f] of [[dx0 - 1, 2005, 'W'], [1390, dy0 + 1, 'S']]) {
       const lg = new THREE.Group(); const ring = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.018, 8, 24), black); lg.add(ring);
       const disc = new THREE.Mesh(new THREE.CircleGeometry(0.1, 24), bulb); lg.add(disc);
-      lg.position.set(WX(x), f === 'W' && x === dx0 - 1 ? 0.62 : DH + 1.9, WZ(y)); lg.rotation.y = FACE[f]; O.add(lg);
+      lg.position.set(WX(x), f === 'W' ? 0.62 : DH + 1.9, WZ(y)); lg.rotation.y = FACE[f]; O.add(lg);
+    }
+    // living green wall: climbing plants over the pool on the east wall only
+    {
+      const leafShape = new THREE.Shape(); leafShape.moveTo(0, 0); leafShape.quadraticCurveTo(0.045, 0.05, 0, 0.12); leafShape.quadraticCurveTo(-0.045, 0.05, 0, 0);
+      const leafGeo = new THREE.ShapeGeometry(leafShape, 3); leafGeo.translate(0, -0.02, 0);
+      const leafMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.65, side: THREE.DoubleSide });
+      const backing = new THREE.MeshStandardMaterial({ color: 0x2e4a26, roughness: 1 });
+      const flowerMat = new THREE.MeshStandardMaterial({ color: 0xfbf8f0, roughness: 0.6, emissive: 0x000000 });
+      out.extraMats.push(leafMat, backing, flowerMat);
+      // panels: [x0, y0, x1, y1, normal axis, normal sign]; wall faces at x = dx1 and y = dy0
+      const panels = [[dx1 - 1, py0 - 8, dx1, py1 + 40, 'x', -1]];
+      const h0 = DH + 0.08, h1 = DH + 3.0;
+      let total = 0; const per = [];
+      for (const p of panels) { const len = p[4] === 'x' ? p[3] - p[1] : p[2] - p[0]; const n = Math.round(len / 100 * (h1 - h0) * 260); per.push(n); total += n; }
+      const leaves = new THREE.InstancedMesh(leafGeo, leafMat, total); leaves.castShadow = true; leaves.receiveShadow = true;
+      const fl = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.018, 0), flowerMat, Math.round(total / 30));
+      const RR = rng(4242), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), col = new THREE.Color();
+      const greens = [0x3f7a30, 0x4f8a36, 0x63a040, 0x3a6e2c, 0x74ad48, 0x4a8236];
+      let li = 0, fi = 0;
+      panels.forEach((p, pi) => {
+        const [x0, y0, x1, y1, ax, sg] = p;
+        // dark backing so gaps read as depth, not stone
+        if (ax === 'x') boxCm(O, x0 - 2, y0, x1 - 1, y1, h0, h1 - 0.1, backing, false); else boxCm(O, x0, y0 + 1, x1, y1 + 2, h0, h1 - 0.1, backing, false);
+        for (let i = 0; i < per[pi]; i++) {
+          const s = RR(), t = RR();
+          // denser at the bottom, ragged top edge, a few trailing vines below
+          const hh = h0 + Math.pow(t, 1.25) * (h1 - h0) * (0.82 + 0.18 * Math.sin(s * 19 + pi));
+          const off = (0.02 + RR() * 0.14) * sg;
+          const pos = ax === 'x' ? new THREE.Vector3(WX(x0) + off, hh, WZ(y0 + s * (y1 - y0))) : new THREE.Vector3(WX(x0 + s * (x1 - x0)), hh, WZ(y0) + off);
+          const yaw = ax === 'x' ? (sg > 0 ? Math.PI / 2 : -Math.PI / 2) : 0;
+          e.set((RR() - 0.5) * 1.4 - 0.3, yaw + (RR() - 0.5) * 1.6, RR() * Math.PI * 2); q.setFromEuler(e);
+          const sc = 0.7 + RR() * 0.9;
+          m4.compose(pos, q, new THREE.Vector3(sc, sc, sc)); leaves.setMatrixAt(li, m4);
+          col.setHex(greens[Math.floor(RR() * greens.length)]).offsetHSL(0, 0, (RR() - 0.5) * 0.08); leaves.setColorAt(li, col); li++;
+          if (fi < fl.count && RR() < 1 / 30) { m4.compose(pos.clone().add(new THREE.Vector3(ax === 'x' ? 0.02 * sg : 0, 0.02, ax === 'y' ? 0.02 * sg : 0)), q, new THREE.Vector3(1, 1, 1)); fl.setMatrixAt(fi++, m4); }
+        }
+      });
+      fl.count = fi; O.add(leaves, fl); out.greenWall = leaves;
+      // warm up-lights at the foot of the green wall
+      for (const [x, y] of [[dx1 - 12, 2050], [dx1 - 12, 2250]]) {
+        const u = new THREE.Mesh(new THREE.CircleGeometry(0.035, 16), bulb); u.rotation.x = -Math.PI / 2; u.position.set(WX(x), DH + 0.012, WZ(y)); O.add(u);
+      }
+      const gl = new THREE.PointLight(0xffe2b0, 0, 4.5, 1.6); gl.position.set(WX(dx1 - 40), DH + 0.4, WZ(2120)); gl.userData.room = 'terrace'; scene.add(gl); out.roomLights.push(gl);
     }
     // stair climbing east onto the deck, black railing on its north side
     const n = DECK.steps, sw = (sx1 - sx0) / n;
@@ -704,22 +748,56 @@ export function buildWorld(scene, M, opts = {}) {
     // pergola: black steel beams over the pool deck
     boxCm(O, dx0, dy0, dx0 + 16, 2370, DH + 2.35, DH + 2.7, black); boxCm(O, dx0, 2355, dx1, 2370, DH + 2.35, DH + 2.7, black);
     boxCm(O, dx0 + 2, 2357, dx0 + 14, 2368, DH, DH + 2.35, black);
-    for (let y = dy0 + 25; y < 2355; y += 48) boxCm(O, dx0 + 16, y, dx1, y + 10, DH + 2.4, DH + 2.7, black);
+    for (let y = dy0 + 60; y < 2330; y += 120) boxCm(O, dx0 + 16, y, dx1, y + 8, DH + 2.45, DH + 2.7, black);
     // and three deep beams from the facade over the main terrace
     for (const x of [860, 1060, 1260]) boxCm(O, x, 1956, x + 14, 2200, H + 0.1, H + 0.5, black);
     boxCm(O, 840, 2190, 1290, 2205, H + 0.1, H + 0.5, black);
 
-    // --- BBQ corner against the deck wall
+    // --- outdoor kitchen against the deck wall: 2.7 m from the stair, ~1.1 m clear of the living-room glazing
     {
-      // shorter counter pushed toward the stair, leaving open space in front of the living-room glazing
-      const bbq = new THREE.Group(); bbq.userData.size = [1.8, 0.66];
-      bx(bbq, concrete, 1.8, 0.86, 0.62, 0, 0); bx(bbq, M.stone, 1.84, 0.05, 0.66, 0, 0.86);
-      bx(bbq, steel, 0.72, 0.06, 0.52, -0.38, 0.91); bx(bbq, steel, 0.72, 0.22, 0.5, -0.38, 0.97, -0.02);
-      bx(bbq, black, 0.46, 0.025, 0.025, -0.38, 1.12, 0.25, false);
-      for (let i = 0; i < 4; i++) cyl(bbq, black, 0.018, 0.04, -0.62 + i * 0.16, 0.78, 0.315, 8).rotation.x = Math.PI / 2;
-      bx(bbq, steel, 0.4, 0.02, 0.36, 0.48, 0.9); cyl(bbq, steel, 0.012, 0.3, 0.48, 0.91, -0.22, 8);
-      for (let i = 0; i < 3; i++) bx(bbq, black, 0.008, 0.6, 0.01, -0.6 + i * 0.6, 0.12, 0.312, false);
-      put(bbq, dx0 - 33, 2240, 'W');
+      const L = 2.7, D = 0.7, HC = 0.9;
+      const k = new THREE.Group(); k.userData.size = [L, D];
+      const granite = new THREE.MeshStandardMaterial({ color: 0x2a2a2b, roughness: 0.25, metalness: 0.1 });
+      const ss = new THREE.MeshStandardMaterial({ color: 0xc3c6c8, roughness: 0.22, metalness: 0.92 });
+      const grate = new THREE.MeshStandardMaterial({ color: 0x1b1b1b, roughness: 0.5, metalness: 0.7 });
+      out.extraMats.push(granite, ss, grate);
+      bx(k, concrete, L, 0.1, D - 0.06, 0, 0, -0.03);                       // recessed plinth
+      bx(k, stoneClad, L, HC - 0.16, D - 0.02, 0, 0.1, -0.01);               // stone-clad body
+      bx(k, granite, L + 0.04, 0.06, D + 0.03, 0, HC - 0.06, 0.005);         // thick dark top
+      // stainless fronts: drawers | grill cabinet | fridge
+      const front = D / 2 + 0.001;
+      const panel = (x, w, y, h) => { bx(k, ss, w, h, 0.02, x, y, front, false); bx(k, grate, w * 0.5, 0.018, 0.02, x, y + h - 0.07, front + 0.015, false); };
+      panel(-1.05, 0.5, 0.14, 0.32); panel(-1.05, 0.5, 0.48, 0.3);         // drawers under the sink
+      panel(-0.25, 0.92, 0.14, 0.62);                                        // grill cabinet doors
+      bx(k, grate, 0.004, 0.62, 0.025, -0.25, 0.14, front + 0.012, false);
+      bx(k, ss, 0.56, 0.62, 0.02, 0.78, 0.14, front, false);                 // under-counter fridge
+      bx(k, smoke, 0.44, 0.48, 0.022, 0.78, 0.2, front + 0.004, false);
+      bx(k, grate, 0.02, 0.4, 0.03, 0.55, 0.24, front + 0.02, false);
+      // built-in gas grill with a domed hood and control knobs
+      bx(k, ss, 0.92, 0.1, 0.56, -0.25, HC, -0.02);
+      bx(k, grate, 0.84, 0.012, 0.46, -0.25, HC + 0.1, -0.03, false);
+      const hood = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.23, 0.92, 24, 1, false, 0, Math.PI), ss);
+      hood.rotation.z = Math.PI / 2; hood.rotation.y = Math.PI / 2; hood.scale.set(1, 1, 0.75);
+      hood.position.set(-0.25, HC + 0.1, -0.03); hood.rotation.set(0, 0, Math.PI / 2); hood.castShadow = true; k.add(hood);
+      bx(k, ss, 0.7, 0.025, 0.025, -0.25, HC + 0.29, 0.21, false);
+      for (let i = 0; i < 5; i++) { const kn = cyl(k, grate, 0.022, 0.03, -0.6 + i * 0.175, HC + 0.03, 0.26, 12); kn.rotation.x = Math.PI / 2; }
+      // side burner with a wok ring
+      bx(k, ss, 0.42, 0.02, 0.44, 0.5, HC, -0.02);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.012, 8, 24), grate); ring.rotation.x = Math.PI / 2; ring.position.set(0.5, HC + 0.035, -0.02); k.add(ring);
+      // sink with a tall pull-down faucet
+      bx(k, ss, 0.46, 0.012, 0.38, -1.05, HC + 0.001, -0.04, false);
+      bx(k, grate, 0.4, 0.004, 0.32, -1.05, HC + 0.012, -0.04, false);
+      cyl(k, ss, 0.016, 0.42, -1.05, HC, -0.27, 10);
+      const spout = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.014, 8, 16, Math.PI), ss); spout.position.set(-1.05, HC + 0.42, -0.18); spout.rotation.y = Math.PI / 2; k.add(spout);
+      // prep zone extras: board, oil bottles, herb pots
+      bx(k, M.wood, 0.4, 0.025, 0.28, 1.05, HC, 0.02);
+      for (let i = 0; i < 2; i++) cyl(k, smoke, 0.03, 0.24, 1.2 + i * 0.07, HC, -0.25, 10);
+      for (let i = 0; i < 3; i++) { cyl(k, concrete, 0.07, 0.12, 0.85 + i * 0.17, HC, -0.27, 14); const h = new THREE.Mesh(new THREE.IcosahedronGeometry(0.08, 0), leaf2); h.position.set(0.85 + i * 0.17, HC + 0.16, -0.27); k.add(h); }
+      // utensil rail on the wall behind
+      bx(k, ss, 0.9, 0.012, 0.012, -0.25, HC + 0.08, -D / 2 - 0.0, false);
+      put(k, dx0 - D * 50 - 1, 2330 - L * 50, 'W');
+      // linear LED under the top lip, warm at night
+      bx(k, led, L - 0.1, 0.006, 0.01, 0, HC - 0.075, D / 2 + 0.02, false);
     }
     // --- outdoor dining in front of the grill
     {

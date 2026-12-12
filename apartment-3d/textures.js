@@ -104,16 +104,54 @@ export const GEN = {
       const s2 = Math.sin((u * freq * 2.3 - w * freq) * Math.PI * 2 + f * turb * 1.3);
       const vv2 = Math.pow(1 - Math.abs(s2), sharp * 2) * amt * 0.5;
       col = col.map((c, i) => mix(c, [v.r, v.g, v.b][i] * 255, clamp(vv + vv2)));
-      if (spots) { const sp = clamp((N.fbm(u * 8 + 3, w * 8, 8, 4) - 0.62) * 6); col = col.map((c, i) => mix(c, [spots.r, spots.g, spots.b][i] * 255, sp * 0.8)); }
+      if (opts.smoke) { const s3 = Math.sin((u * freq * 0.7 + w * freq * 1.1) * Math.PI * 2 + f * turb * 0.8 + cloud * 3); const sm = Math.pow(1 - Math.abs(s3), 3) * opts.smoke * clamp(N.fbm(u * 3 + 5, w * 3, 3, 4) * 1.8 - 0.3); col = col.map((c, i) => mix(c, [v.r, v.g, v.b][i] * 255, clamp(sm))); }
+      if (spots) { const near = opts.spotsNearVein ? clamp((vv + vv2) * 3) : 1; const sp = clamp((N.fbm(u * 8 + 3, w * 8, 8, 4) - 0.6) * 6) * near; col = col.map((c, i) => mix(c, [spots.r, spots.g, spots.b][i] * 255, sp * (opts.spotAmt ?? 0.8))); }
+      return col;
+    });
+    return { map: tex(map) };
+  },
+  // Book-matched quartzite slab (kitchen): white ground, broad blue-grey fields running along the slab,
+  // rust veins hugging the field edges, fine grey veins and dark crystalline fractures. Not tileable: one slab.
+  quartzite(base, field, field2, rust, dark, seed = 91) {
+    const S = 1024, N = Noise(seed), b = C(base), f1 = C(field), f2 = C(field2), ru = C(rust), dk = C(dark);
+    const sm = (a, c, x) => { const t = clamp((x - a) / (c - a)); return t * t * (3 - 2 * t); };
+    const map = pixels(S, S, (x, y) => {
+      const u = x / S, w = y / S;
+      const d = N.fbm(u * 3, w * 3, 256, 5);
+      // fields stretched along the slab length (u), warped
+      const g = N.fbm(u * 1.1 + d * 0.9, w * 3.2 + d * 0.7 + u * 1.4, 256, 5);
+      const T = 0.43; const fm = sm(T - 0.015, T + 0.03, g);
+      const streak = N.fbm(u * 1.5 + d, w * 16 + u * 5, 256, 4);
+      let col = rgbMix(b, C('#dfe3e6'), clamp(N.fbm(u * 5, w * 5, 256, 4) * 0.6 - 0.1));
+      // field: layered blue-teal bands, darker toward the core
+      const core = sm(T + 0.03, T + 0.2, g);
+      const fc = rgbMix(f2.clone().lerp(f1, clamp(streak * 1.6 - 0.3)), dk, core * 0.22 + Math.pow(1 - Math.abs(Math.sin((streak * 9 + u) * Math.PI)), 12) * 0.25);
+      col = col.map((c, i) => mix(c, fc[i], fm * 0.95));
+      // wide rust/tan band along the field boundary: tan halo, orange core, broken up
+      const brk = sm(0.38, 0.55, N.fbm(u * 6, w * 6, 256, 4));
+      const halo = Math.exp(-Math.pow((g - T + 0.02) / 0.03, 2)) * brk;
+      const rcore = Math.exp(-Math.pow((g - T + 0.012) / 0.009, 2)) * brk;
+      const tan = C('#b89a7c');
+      col = col.map((c, i) => mix(c, [tan.r, tan.g, tan.b][i] * 255, clamp(halo * 0.75)));
+      col = col.map((c, i) => mix(c, [ru.r, ru.g, ru.b][i] * 255, clamp(rcore * 0.9)));
+      // fine brown and grey veins crossing the white
+      const thin = Math.pow(1 - Math.abs(Math.sin((u * 2 + w * 5 + d * 4) * Math.PI * 2)), 60) * sm(0.5, 0.65, N.fbm(u * 3 + 7, w * 3, 256, 3));
+      col = col.map((c, i) => mix(c, [ru.r, ru.g, ru.b][i] * 255 * 0.9, clamp(thin * 0.8)));
+      const gv = Math.pow(1 - Math.abs(Math.sin((u * 3.3 - w * 6 + d * 6) * Math.PI)), 70) * (1 - fm);
+      col = col.map((c, i) => mix(c, [150, 125, 105][i], clamp(gv * 0.6)));
+      // dark crystalline fractures next to some fields
+      const fr = Math.pow(1 - Math.abs(Math.sin((u * 9 + w * 3 + d * 5) * Math.PI)), 30) * Math.exp(-Math.pow((g - T + 0.05) / 0.025, 2)) * sm(0.5, 0.62, N.fbm(u * 2 + 3, w * 2, 256, 3));
+      col = col.map((c, i) => mix(c, [dk.r, dk.g, dk.b][i] * 255, clamp(fr * 0.8)));
       return col;
     });
     return { map: tex(map) };
   },
   // Large-format tiles with grout lines (tw x th tiles per texture)
+  // `veins` may be true (default marble look), false (plain) or an object of marble options
   tiles(base, vein, grout, seed = 5, tw = 1, th = 2, veins = true) {
-    const m = veins ? GEN.marble(base, vein, seed, { freq: 2, sharp: 26, amt: 0.6 }).map.image : pixels(512, 512, () => { const b = C(base); return [b.r * 255, b.g * 255, b.b * 255]; });
+    const m = veins ? GEN.marble(base, vein, seed, veins === true ? { freq: 2, sharp: 26, amt: 0.6 } : veins).map.image : pixels(512, 512, () => { const b = C(base); return [b.r * 255, b.g * 255, b.b * 255]; });
     const S = m.width, c = canvas(S, S), ctx = c.getContext('2d');
-    ctx.drawImage(m, 0, 0); ctx.strokeStyle = grout; ctx.lineWidth = 3;
+    ctx.drawImage(m, 0, 0); ctx.strokeStyle = grout; ctx.lineWidth = veins && veins.grout ? veins.grout : 3;
     for (let i = 0; i <= tw; i++) { ctx.beginPath(); ctx.moveTo(i * S / tw, 0); ctx.lineTo(i * S / tw, S); ctx.stroke(); }
     for (let j = 0; j <= th; j++) { ctx.beginPath(); ctx.moveTo(0, j * S / th); ctx.lineTo(S, j * S / th); ctx.stroke(); }
     return { map: tex(c) };
