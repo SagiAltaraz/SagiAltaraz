@@ -660,7 +660,8 @@ function introSVG() {
   const terr = TERRACES.map((t) => t.rects.map(([a, b, c, d]) => `M${a - x0},${b - y0}H${c - x0}V${d - y0}H${a - x0}Z`).join('')).join('');
   $('#introPlan').innerHTML = `<svg viewBox="-20 -120 ${x1 - x0 + 40} ${2500 - y0 + 140}"><path class="o" d="${terr}"/><path class="o" d="${outline}"/><path d="${paths}"/></svg>`;
 }
-introSVG();
+if ($('#introPlan')) introSVG();
+$('#iIn').textContent = interiorArea.toFixed(0); $('#iOut').textContent = terraceArea.toFixed(0); $('#iRooms').textContent = ROOMS.length;
 let intro = null;
 $('#enterBtn').onclick = () => {
   $('#intro').classList.add('gone');
