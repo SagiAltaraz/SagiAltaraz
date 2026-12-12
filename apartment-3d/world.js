@@ -874,8 +874,10 @@ export function buildSurroundings(scene) {
     const mt = new THREE.MeshStandardMaterial({ map, emissiveMap: em, emissive: 0xffffff, emissiveIntensity: 0, roughness: 0.78 });
     towerMats.push(mt); return mt;
   };
-  const white = new THREE.MeshStandardMaterial({ color: 0xf1efea, roughness: 0.6 });
+  const white = new THREE.MeshStandardMaterial({ color: 0xeeeae2, roughness: 0.65 });
   const blackM = new THREE.MeshStandardMaterial({ color: 0x1d2024, roughness: 0.5, metalness: 0.3 });
+  const slabDark = new THREE.MeshStandardMaterial({ color: 0x33373c, roughness: 0.7 });
+  const baseStone = new THREE.MeshStandardMaterial({ color: 0x8d969a, roughness: 0.85 });
   const darkGlass = new THREE.MeshStandardMaterial({ color: 0x1f3550, roughness: 0.08, metalness: 0.6, envMapIntensity: 1.4 });
   const railGlass = new THREE.MeshPhysicalMaterial({ color: 0xcfe3ea, transparent: true, opacity: 0.35, roughness: 0.05, depthWrite: false, side: THREE.DoubleSide });
   const slabTop = new THREE.MeshStandardMaterial({ color: 0x8e8a83, roughness: 0.95 });
@@ -892,9 +894,9 @@ export function buildSurroundings(scene) {
     };
     if (notch) { coreBox(x0, x1, z0, notch.z); coreBox(notch.x, x1 - (notch.x - x0), notch.z, z1); } else coreBox(x0, x1, z0, z1);
     // glazed lobby band (double height) with white stone piers
-    box(g, darkGlass, x0 + 0.02, x1 - 0.02, FLOOR_Y, FLOOR_Y + 5.6, z0 - 0.04, z1 + 0.04);
-    box(g, darkGlass, x0 - 0.04, x1 + 0.04, FLOOR_Y, FLOOR_Y + 5.6, z0 + 0.02, z1 - 0.02);
-    for (let x = x0; x <= x1 + 0.01; x += W / 5) { box(g, white, x - 0.35, x + 0.35, FLOOR_Y, FLOOR_Y + 6, z1 - 0.2, z1 + 0.25); box(g, white, x - 0.35, x + 0.35, FLOOR_Y, FLOOR_Y + 6, z0 - 0.25, z0 + 0.2); }
+    box(g, baseStone, x0 - 0.04, x1 + 0.04, FLOOR_Y, FLOOR_Y + 5.6, z0 - 0.04, (notch ? notch.z : z1) + 0.0);
+    box(g, darkGlass, x0 + 3, x0 + 6, FLOOR_Y, FLOOR_Y + 4.2, z0 - 0.08, z0); box(g, darkGlass, x1 - 7, x1 - 4, FLOOR_Y, FLOOR_Y + 4.2, z0 - 0.08, z0);
+    for (let x = x0; x <= x1 + 0.01; x += W / 5) { box(g, white, x - 0.35, x + 0.35, FLOOR_Y, FLOOR_Y + 6, z1 - 0.2, z1 + 0.25); }
     box(g, white, x0 - 0.3, x1 + 0.3, FLOOR_Y + 5.6, FLOOR_Y + 6.2, z0 - 0.3, z1 + 0.3);
     if (notch) {
       const g0 = g; { const g = new THREE.Group(); g0.add(g);
@@ -916,7 +918,7 @@ export function buildSurroundings(scene) {
       g.add(slabs, edges, rails);
       // and the balcony band continues along the south face, cantilevered 2.1 m like the photos
       const sw = notch.sEnd - nx, P = 2.1;
-      const s2 = new THREE.InstancedMesh(unit, white, nF2), e2 = new THREE.InstancedMesh(unit, blackM, nF2 * 2), r2 = new THREE.InstancedMesh(unit, railGlass, nF2 * 2);
+      const s2 = new THREE.InstancedMesh(unit, slabDark, nF2), e2 = new THREE.InstancedMesh(unit, blackM, nF2 * 2), r2 = new THREE.InstancedMesh(unit, railGlass, nF2 * 2);
       const pS2 = new THREE.Mesh(new THREE.PlaneGeometry(sw, hh), faceMat(facB, sw, Ht)); pS2.position.set(nx + sw / 2, yc, z1 + 0.03); g.add(pS2);
       for (let i = 0; i < nF2; i++) {
         const y = FLOOR_Y + 6 + i * FH + 0.15;
@@ -973,8 +975,8 @@ export function buildSurroundings(scene) {
   // our penthouse sits on the west (left) half of the top floor, flush with the tower's west and north faces;
   // the neighbour's penthouse fills the east half (massing only)
   const TX0 = WX(262), TX1 = TX0 + 32, TZ0 = WZ(70), TZ1 = WZ(2462);
-  makeTower((TX0 + TX1) / 2, (TZ0 + TZ1) / 2, TX1 - TX0, TZ1 - TZ0, -0.36, false, { x: WX(662), z: WZ(856), sEnd: WX(1812) });
-  makeTower(TX1 + 26, -2, 22, 28, -6.5, true);
+  makeTower((TX0 + TX1) / 2, (TZ0 + TZ1) / 2, TX1 - TX0, TZ1 - TZ0, -0.36, false, { x: WX(662), z: WZ(856), sEnd: WX(662) + 6.2 });
+  makeTower(TX1 + 29, -2, 26, 26, -6.5, true, { x: TX1 + 20, z: 0, sEnd: TX1 + 26 });
   {
     const g = new THREE.Group(); scene.add(g);
     const nb = [[WX(1520), TX1, TZ0, WZ(856)], [WX(1520), TX1 - (WX(662) - TX0), WZ(856), WZ(1950)], [WX(1812), TX1 - (WX(662) - TX0), WZ(1950), TZ1]];
@@ -1000,7 +1002,7 @@ export function buildSurroundings(scene) {
     const paving = new THREE.Mesh(new THREE.PlaneGeometry(140, 110), new THREE.MeshStandardMaterial({ map: pav.map, roughness: 0.95 }));
     paving.rotation.x = -Math.PI / 2; paving.position.set(TX1, G0, 0); scene.add(paving);
     const lawnM = new THREE.MeshStandardMaterial({ color: 0x6f9a3e, roughness: 1 });
-    for (const [x0, x1, z0, z1] of [[-22, -10, -30, 34], [-10, 86, 17, 30], [TX1 + 3.5, TX1 + 14, -30, -12], [TX1 + 3.5, TX1 + 14, 12, 17], [TX1 + 38, TX1 + 48, -30, 17], [-10, 86, -36, -16]]) {
+    for (const [x0, x1, z0, z1] of [[-22, -10, -30, 34], [-10, 86, 17, 30], [TX1 + 3.5, TX1 + 14, -30, -12], [TX1 + 3.5, TX1 + 14, 12, 17], [TX1 + 43, TX1 + 53, -30, 17], [-10, 86, -36, -16]]) {
       const l = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0), lawnM); l.rotation.x = -Math.PI / 2; l.position.set((x0 + x1) / 2, G0 + 0.02, (z0 + z1) / 2); scene.add(l);
     }
     // pergola columns: beige stone with horizontal grey bands, like the courtyard in the photos
@@ -1024,7 +1026,7 @@ export function buildSurroundings(scene) {
     g.add(sh);
     // young trees on stakes
     const trunkM = new THREE.MeshStandardMaterial({ color: 0x6a5a48, roughness: 1 }), leafM = new THREE.MeshStandardMaterial({ color: 0x4d7a2e, roughness: 1 });
-    const spots = [[-13, 24], [-13, 10], [-13, -6], [-13, -20], [4, 22], [14, 22], [TX1 + 9, 24], [TX1 + 42, 22], [TX1 + 9, -22], [TX1 + 42, -24], [-2, -20], [10, -20], [TX1 + 3, 14], [TX1 + 13, 14], [TX1 + 3, -14], [TX1 + 13, -14]];
+    const spots = [[-13, 24], [-13, 10], [-13, -6], [-13, -20], [4, 22], [14, 22], [TX1 + 9, 24], [TX1 + 47, 22], [TX1 + 9, -22], [TX1 + 47, -24], [-2, -20], [10, -20], [TX1 + 3, 14], [TX1 + 13, 14], [TX1 + 3, -14], [TX1 + 13, -14]];
     for (const [x, z] of spots) {
       const h = 3.5 + R() * 2.5;
       const t = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.1, h, 6), trunkM); t.position.set(x, FLOOR_Y + h / 2, z); g.add(t);

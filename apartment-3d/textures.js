@@ -251,38 +251,36 @@ export const GEN = {
       }
       return { map: tex(map), emissive: tex(em) };
     }
-    // stone courses (0.6 m), plates 0.9-1.5 m, subtle tone shifts
-    for (let y = 0; y < S; y += 0.6 * py) {
-      let x = -r() * px;
-      while (x < S) {
-        const w = (0.9 + r() * 0.6) * px, v = r();
-        const c = v < 0.12 ? [150, 160, 166] : [170 + r() * 16, 178 + r() * 14, 182 + r() * 12];
-        m.fillStyle = `rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})`; m.fillRect(x, y, w, 0.6 * py);
-        // faint veining
-        m.strokeStyle = 'rgba(120,130,135,0.25)'; m.lineWidth = 1; m.beginPath(); m.moveTo(x + r() * w, y); m.lineTo(x + r() * w, y + 0.6 * py); m.stroke();
-        m.fillStyle = 'rgba(110,120,125,0.8)'; m.fillRect(x, y, 2, 0.6 * py);
-        x += w;
+    // blue-grey stone plates 1.2 x 0.6 m with crisp joints, gentle tone shifts (as in the site photos)
+    for (let y = 0, row = 0; y < S; y += 0.6 * py, row++) {
+      for (let x = -(row % 2) * 0.6 * px; x < S; x += 1.2 * px) {
+        const v = (r() - 0.5) * 14, c = [150 + v, 158 + v, 162 + v];
+        m.fillStyle = `rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})`; m.fillRect(x, y, 1.2 * px, 0.6 * py);
+        for (let k = 0; k < 3; k++) { m.strokeStyle = `rgba(${r() < 0.5 ? '200,206,208' : '110,118,122'},0.18)`; m.lineWidth = 1; m.beginPath(); m.moveTo(x + r() * 1.2 * px, y); m.lineTo(x + r() * 1.2 * px, y + 0.6 * py); m.stroke(); }
+        m.fillStyle = 'rgba(96,104,108,0.9)'; m.fillRect(x, y, 2, 0.6 * py);
       }
-      m.fillStyle = 'rgba(110,120,125,0.8)'; m.fillRect(0, y, S, 2);
+      m.fillStyle = 'rgba(96,104,108,0.9)'; m.fillRect(0, y, S, 2);
     }
-    // window groups: 3 bays per floor, alternating single and paired windows with slate surround
+    // punched windows per floor: narrow singles and wider pairs, some with a dark slate panel beside them, small vents
+    const slate = (x, y, w, h) => { m.fillStyle = '#4b545a'; m.fillRect(x, y, w, h); m.fillStyle = 'rgba(30,36,40,0.5)'; for (let k = 0.6 * py; k < h; k += 0.6 * py) m.fillRect(x, y + k, w, 2); };
+    const win = (x, y, w, h) => {
+      m.fillStyle = '#121518'; m.fillRect(x, y, w, h);
+      m.fillStyle = '#232c35'; m.fillRect(x + 4, y + 4, w - 8, h - 8);
+      const gr = m.createLinearGradient(x, y, x + w, y + h); gr.addColorStop(0, 'rgba(140,170,200,0.35)'); gr.addColorStop(1, 'rgba(20,30,40,0)'); m.fillStyle = gr; m.fillRect(x + 4, y + 4, w - 8, h - 8);
+      m.fillStyle = '#121518'; m.fillRect(x + w / 2 - 2, y, 4, h);
+      if (r() < 0.35) { const sh = (h - 8) * (0.3 + r() * 0.65); m.fillStyle = '#2b2e31'; m.fillRect(x + 4, y + 4, w - 8, sh); for (let k = 0; k < sh; k += 5) { m.fillStyle = 'rgba(0,0,0,0.35)'; m.fillRect(x + 4, y + 4 + k, w - 8, 1); } }
+      lit(x + 4, y + 4, w - 8, h - 8);
+    };
+    const bays = [[1.2, 1.0, 0], [3.6, 1.7, 1], [6.6, 0.9, 0], [8.6, 1.7, 2], [11.0, 0.7, 0]];
     for (let f = 0; f < 4; f++) {
-      const y0 = f * 3.1 * py;
-      for (let b = 0; b < 3; b++) {
-        const pair = (b + f) % 3 === 1, cx = (b * 4 + 2) * px, ww = (pair ? 2.6 : 1.5) * px, wh = 1.75 * py;
-        const x = cx - ww / 2, y = y0 + 0.75 * py;
-        m.fillStyle = '#4e585f'; m.fillRect(x - 0.35 * px, y - 0.3 * py, ww + 0.7 * px, wh + 1.05 * py);
-        // slate panel joints
-        m.fillStyle = 'rgba(30,36,40,0.6)'; for (let k = 1; k < 3; k++) m.fillRect(x - 0.35 * px, y - 0.3 * py + k * (wh + 1.05 * py) / 3, ww + 0.7 * px, 2);
-        m.fillStyle = '#15191c'; m.fillRect(x, y, ww, wh);
-        m.fillStyle = '#26303a'; m.fillRect(x + 4, y + 4, ww - 8, wh - 8);
-        const gr = m.createLinearGradient(x, y, x, y + wh); gr.addColorStop(0, 'rgba(150,180,210,0.4)'); gr.addColorStop(1, 'rgba(30,40,50,0.1)'); m.fillStyle = gr; m.fillRect(x + 4, y + 4, ww - 8, wh - 8);
-        m.fillStyle = '#15191c'; m.fillRect(x + ww / 2 - 2, y, 4, wh); if (pair) { m.fillRect(x + ww / 4 - 2, y, 4, wh); m.fillRect(x + 3 * ww / 4 - 2, y, 4, wh); }
-        if (r() < 0.3) { m.fillStyle = '#2a2d30'; const sh = wh * (0.3 + r() * 0.6); m.fillRect(x + 4, y + 4, ww - 8, sh); for (let k = 0; k < sh; k += 5) { m.fillStyle = 'rgba(0,0,0,0.4)'; m.fillRect(x + 4, y + 4 + k, ww - 8, 1); } }
-        lit(x + 4, y + 4, ww - 8, wh - 8);
-        // small vent window in the stone between bays
-        if (b < 2 && r() < 0.5) { m.fillStyle = '#1b2025'; m.fillRect((b * 4 + 4) * px - 0.25 * px, y0 + 1.2 * py, 0.5 * px, 0.6 * py); }
+      const y0 = f * 3.1 * py, y = y0 + 0.7 * py, h = 1.75 * py;
+      for (const [cx, ww, sl] of bays) {
+        const x = (cx - ww / 2) * px, w = ww * px;
+        if (sl === 1) slate(x + w, y0 + 0.1 * py, 0.9 * px, 2.9 * py);
+        if (sl === 2) slate(x - 0.25 * px, y + h, w + 0.5 * px, 0.9 * py);
+        win(x, y, w, h);
       }
+      for (const vx of [2.3, 7.6, 10.2]) { m.fillStyle = '#1c2125'; m.fillRect(vx * px, y0 + 2.75 * py, 0.18 * px, 0.18 * py); }
     }
     return { map: tex(map), emissive: tex(em) };
   },
