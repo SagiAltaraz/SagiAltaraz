@@ -597,7 +597,31 @@ $('#btnTop').onclick = () => enterTop();
 $('#btnExt').onclick = () => enterExt();
 $('#btnTour').onclick = () => (mode === 'tour' ? $('#tourExit').onclick() : startTour(0));
 $('#btnGallery').onclick = () => openGallery();
-$('#btnFull').onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); } catch (_) {} };
+// fullscreen: native API where available, otherwise an "immersive" mode that hides the UI chrome (iPhone Safari)
+const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement) || document.body.classList.contains('immersive');
+function syncFull() {
+  const on = isFull();
+  $('#btnFull').classList.toggle('on', on);
+  $('#tourFull span').textContent = on ? 'יציאה ממסך מלא' : 'מסך מלא';
+  setTimeout(() => window.dispatchEvent(new Event('resize')), 120);
+}
+function toggleFull(force) {
+  const d = document, e = d.documentElement, want = force ?? !isFull();
+  if (!want) {
+    d.body.classList.remove('immersive');
+    if (d.fullscreenElement || d.webkitFullscreenElement) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+  } else {
+    const req = e.requestFullscreen || e.webkitRequestFullscreen;
+    const fallback = () => d.body.classList.add('immersive');
+    try { const p = req ? req.call(e, { navigationUI: 'hide' }) : (fallback(), null); if (p && p.catch) p.catch(fallback); } catch (_) { fallback(); }
+  }
+  syncFull();
+}
+document.addEventListener('fullscreenchange', syncFull); document.addEventListener('webkitfullscreenchange', syncFull);
+$('#btnFull').onclick = () => toggleFull();
+$('#tourFull').onclick = () => toggleFull();
+$('#helpFull').onclick = () => { $('#help').classList.remove('show'); toggleFull(true); };
+$('#enterFull').onclick = () => { toggleFull(true); $('#enterBtn').onclick(); };
 $('#btnStyles').onclick = () => document.body.classList.toggle('stylesOpen');
 $('#btnTime').onclick = () => document.body.classList.toggle('timeOpen');
 $('#btnMap').onclick = () => $('#minimapWrap').classList.toggle('hidden');
