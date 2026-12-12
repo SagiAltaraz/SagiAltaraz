@@ -487,14 +487,19 @@ export function buildWorld(scene, M, opts = {}) {
     tall(800, 865, 'oven'); tall(865, 930, 'oven'); tall(930, 1020, 'fridge'); tall(1020, 1088, 'pantry');
     put(tw, 901.5, 1206, 'S');
     // island with waterfall end and floating LED
-    const isl = new THREE.Group(); isl.userData.size = [2.5, 1.0];
-    bx(isl, M.cab, 2.1, 0.86, 0.72, -0.17, 0.02, -0.12);
-    bx(isl, M.kstone, 2.5, 0.05, 1.0, 0, 0.88);
-    bx(isl, M.kstone, 0.05, 0.88, 1.0, 1.225, 0);
-    bx(isl, M.cab, 2.17, 0.84, 0.03, -0.035, 0.02, 0.245);
-    bx(isl, led, 2.4, 0.008, 0.01, 0, 0.865, 0.45, false);
-    for (let i = 1; i < 4; i++) bx(isl, plinth, 0.004, 0.82, 0.004, -1.22 + 2.1 * i / 4, 0.03, -0.481, false);
-    put(isl, 975, 1415, 'S');
+    // island 2.7 m (850–1120): closed cabinets on the seating side at the west end, three stools to the east,
+    // special quartzite top + waterfall end (perimeter counters are classic marble)
+    const IW = 2.7, CW = 1.05, isl = grp(IW, 1.0);
+    bx(isl, M.cab, IW - 0.05, 0.86, 0.72, -0.025, 0.02, -0.12);
+    bx(isl, M.kstone, IW, 0.05, 1.0, 0, 0.88);
+    bx(isl, M.kstone, 0.05, 0.88, 1.0, IW / 2 - 0.025, 0);
+    bx(isl, M.cab, CW, 0.86, 0.26, -IW / 2 + CW / 2, 0.02, 0.37);                       // seating-side cabinets
+    bx(isl, plinth, 0.004, 0.84, 0.004, -IW / 2 + CW / 2, 0.03, 0.501, false);
+    bx(isl, plinth, 0.004, 0.84, 0.004, -IW / 2 + CW, 0.03, 0.501, false);
+    bx(isl, M.cab, IW - 0.05 - CW, 0.84, 0.03, -IW / 2 + CW + (IW - 0.05 - CW) / 2, 0.02, 0.245); // recessed knee panel
+    bx(isl, led, IW - 0.1, 0.008, 0.01, 0, 0.865, 0.45, false);
+    for (let i = 1; i < 5; i++) bx(isl, plinth, 0.004, 0.82, 0.004, -IW / 2 + IW * i / 5, 0.03, -0.481, false);
+    put(isl, 985, 1415, 'S');
     const stool = () => {
       const g = grp(0.45, 0.45);
       for (const s of [-1, 1]) {
@@ -505,8 +510,8 @@ export function buildWorld(scene, M, opts = {}) {
       rb(g, M.fabric, 0.44, 0.2, 0.05, 0, 0.8, -0.17, 0.025);
       return g;
     };
-    for (const x of [905, 975, 1045]) put(stool(), x, 1500, 'N');
-    for (const x of [905, 975, 1045]) at(out.ceiling, B.pendant(0.85), WX(x), WZ(1415));
+    for (const x of [978, 1032, 1086]) put(stool(), x, 1500, 'N');
+    for (const x of [905, 985, 1065]) at(out.ceiling, B.pendant(0.85), WX(x), WZ(1415));
   }
 
   // ================= ENTRY =================
