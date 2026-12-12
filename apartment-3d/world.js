@@ -711,15 +711,15 @@ export function buildWorld(scene, M, opts = {}) {
 
     // --- BBQ corner against the deck wall
     {
-      const bbq = new THREE.Group(); bbq.userData.size = [2.4, 0.66];
-      bx(bbq, concrete, 2.4, 0.86, 0.62, 0, 0); bx(bbq, M.stone, 2.44, 0.05, 0.66, 0, 0.86);
-      bx(bbq, steel, 0.8, 0.06, 0.52, -0.35, 0.91); const lid = bx(bbq, steel, 0.8, 0.22, 0.5, -0.35, 0.97, -0.02); lid.material = steel;
-      bx(bbq, black, 0.5, 0.025, 0.025, -0.35, 1.12, 0.25, false);
-      for (let i = 0; i < 4; i++) cyl(bbq, black, 0.018, 0.04, -0.6 + i * 0.17, 0.78, 0.315, 8).rotation.x = Math.PI / 2;
-      bx(bbq, steel, 0.42, 0.02, 0.36, 0.7, 0.9); cyl(bbq, steel, 0.012, 0.3, 0.7, 0.91, -0.22, 8);
-      for (let i = 0; i < 3; i++) bx(bbq, black, 0.008, 0.6, 0.01, -0.95 + i * 0.6, 0.12, 0.312, false);
-      put(bbq, dx0 - 33, 2105, 'W');
-      put(B.plant(1.1, 0.2), dx0 - 25, 1975, 'S');
+      // shorter counter pushed toward the stair, leaving open space in front of the living-room glazing
+      const bbq = new THREE.Group(); bbq.userData.size = [1.8, 0.66];
+      bx(bbq, concrete, 1.8, 0.86, 0.62, 0, 0); bx(bbq, M.stone, 1.84, 0.05, 0.66, 0, 0.86);
+      bx(bbq, steel, 0.72, 0.06, 0.52, -0.38, 0.91); bx(bbq, steel, 0.72, 0.22, 0.5, -0.38, 0.97, -0.02);
+      bx(bbq, black, 0.46, 0.025, 0.025, -0.38, 1.12, 0.25, false);
+      for (let i = 0; i < 4; i++) cyl(bbq, black, 0.018, 0.04, -0.62 + i * 0.16, 0.78, 0.315, 8).rotation.x = Math.PI / 2;
+      bx(bbq, steel, 0.4, 0.02, 0.36, 0.48, 0.9); cyl(bbq, steel, 0.012, 0.3, 0.48, 0.91, -0.22, 8);
+      for (let i = 0; i < 3; i++) bx(bbq, black, 0.008, 0.6, 0.01, -0.6 + i * 0.6, 0.12, 0.312, false);
+      put(bbq, dx0 - 33, 2240, 'W');
     }
     // --- outdoor dining in front of the grill
     {
