@@ -38,11 +38,10 @@ export const TERRACES = [
     desc:'פינת ישיבה סביב fire pit, פינת גריל ושולחן אוכל חוץ, נוף לים במערב', cam:[1250,2330,1.7], look:[700,2180,0.7] },
   { id:'pool', name:'במת בריכה מוגבהת', rects:[[1363,1952,1784,2455]], walk:true,
     desc:'בריכה 3.2×4 מ׳ על במה מוגבהת, דק סינתטי, מיטות שיזוף ופרגולה', cam:[1415,2405,2.65], look:[1660,2080,1.1] },
-  { id:'northbal',name:'מרפסת צפונית', rects:[[440,78,880,205]], desc:'' },
 ];
 
 // Raised pool deck (cm footprint, height m) and the stair that climbs east onto it.
-export const DECK = { r:[1363,1952,1784,2455], h:1.0, pool:[1464,1965,1772,2354], stair:[1222,2350,1363,2455], steps:5 };
+export const DECK = { r:[1363,1952,1784,2455], h:1.0, pool:[1456,1961,1776,2361], stair:[1222,2350,1363,2455], steps:5 };
 export function floorAt(x, y) {
   const [a, b, c, d] = DECK.r, [sa, sb, sc, sd] = DECK.stair;
   if (x >= a && x <= c && y >= b && y <= d) return DECK.h;
@@ -52,7 +51,7 @@ export function floorAt(x, y) {
 
 // Facade openings (cm footprint), sill and head heights (m).
 export const OPENINGS = [
-  { r:[460,205,870,232], sill:0,    head:2.45, kind:'door' },          // master -> north balcony
+  { r:[460,205,870,232], sill:0,    head:2.45 },                      // master: floor-to-ceiling glazing (no balcony outside)
   { r:[1075,212,1174,246], sill:0.9, head:2.35 },                      // bedroom 2
   { r:[276,428,302,531], sill:0,    head:2.3,  kind:'door' },          // master west door
   { r:[276,693,302,763], sill:1.25, head:2.2,  frosted:true },         // en-suite

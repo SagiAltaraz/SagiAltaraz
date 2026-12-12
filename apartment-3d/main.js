@@ -514,7 +514,9 @@ labels.sort((p, q) => q.area - p.area);
 {
 }
 function updateLabels() {
-  const show = mode === 'top';
+  // labels only in the settled top view; hidden instantly (no fade) the moment the camera starts moving elsewhere,
+  // so they never lag behind or slide off-screen
+  const show = mode === 'top' && !flight;
   $('#labels').classList.toggle('show', show);
   if (!show) return;
   const placed = [];
@@ -524,7 +526,8 @@ function updateLabels() {
     l.el.style.transform = `translate(-50%,-50%) translate(${x}px,${y}px)`;
     if (!l.w) { l.w = l.el.offsetWidth; l.h = l.el.offsetHeight; }
     const r = [x - l.w / 2 - 3, y - l.h / 2 - 3, x + l.w / 2 + 3, y + l.h / 2 + 3];
-    const hit = v.z >= 1 || placed.some((q) => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1]);
+    const off = v.z >= 1 || v.z <= -1 || r[0] < 4 || r[1] < 60 || r[2] > innerWidth - 4 || r[3] > innerHeight - 70;
+    const hit = off || placed.some((q) => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1]);
     l.el.style.opacity = hit ? 0 : 1; l.el.style.pointerEvents = hit ? 'none' : '';
     if (!hit) placed.push(r);
   }

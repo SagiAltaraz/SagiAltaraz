@@ -931,9 +931,6 @@ export function buildWorld(scene, M, opts = {}) {
     }
     { const p = B.plant(1.2, 0.22); p.position.y = DH; put(p, 1740, 2410, 'S'); }
 
-    // north balcony (visual only)
-    boxCm(O, 440, 80, 880, 205, -0.06, -0.005, terrTile, false);
-    glassRail(440, 76, 880, 80, 0, false); glassRail(436, 76, 440, 205, 0, false); glassRail(880, 76, 884, 205, 0, false);
 
     // string lights zig-zagging between the pergola beams and the railing
     const pts = []; for (let i = 0; i <= 30; i++) { const t = i / 30; pts.push(new THREE.Vector3(WX(700 + t * 500), 2.55 - Math.sin(t * Math.PI) * 0.3, WZ(2450 - Math.sin(t * Math.PI * 3) * 40))); }
