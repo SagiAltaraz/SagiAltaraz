@@ -25,19 +25,30 @@ export const ROOMS = [
   { id:'dressing',name:'חדר ארונות', en:'Dressing', rects:[[580,613,932,830]],
     desc:'חדר ארונות פתוח המחבר בין חדר השינה לחדר הרחצה', cam:[905,720,1.6], look:[600,690,1.3] },
   { id:'ensuite', name:'רחצה הורים', en:'En-suite', rects:[[302,625,565,830]],
-    desc:'קיר מקלחת באוניקס ירוק, ארון כיור מרחף', cam:[520,800,1.6], look:[330,660,1.3], wet:true },
+    desc:'מקלחת וולק-אין לאורך הקיר המזרחי בחיפוי אוניקס ירוק, ארון כיור מרחף', cam:[335,645,1.6], look:[540,740,1.25], wet:true },
   { id:'bed2',    name:'חדר שינה 2', en:'Bedroom 2', rects:[[964,250,1256,594],[1153,594,1256,623]],
     desc:'חדר ילדים עם ארון מובנה וחלון לצפון', cam:[1215,570,1.6], look:[990,330,1.0] },
   { id:'bath',    name:'חדר רחצה', en:'Bath', rects:[[1294,290,1475,722]],
-    desc:'מקלחון זכוכית, קיר אוניקס כחול-ירקרק ונישות', cam:[1330,690,1.6], look:[1440,330,1.4], wet:true },
+    desc:'מקלחת לרוחב הקיר הדרומי עם ספסל וקיר אוניקס כחול-ירקרק', cam:[1330,330,1.6], look:[1400,700,1.1], wet:true },
   { id:'wc',      name:'שירותי אורחים', en:'WC', rects:[[1202,1058,1383,1150]], desc:'', cam:[1230,1120,1.6], look:[1330,1070,1.2], wet:true, skip:true },
 ];
 
 export const TERRACES = [
-  { id:'terrace', name:'מרפסת שמש', rects:[[690,1952,1402,2480]], desc:'מרפסת דרומית עם פינת לאונג׳ ונוף לים במערב', cam:[1330,2390,1.65], look:[600,2150,1.5] },
-  { id:'westbal', name:'מרפסת מערבית', rects:[[232,866,664,1140]], desc:'' },
+  { id:'terrace', name:'מרפסת גג', rects:[[690,1952,1363,2455]], walk:true,
+    desc:'פינת ישיבה סביב fire pit, פינת גריל ושולחן אוכל חוץ, נוף לים במערב', cam:[1250,2330,1.7], look:[700,2180,0.7] },
+  { id:'pool', name:'במת בריכה מוגבהת', rects:[[1363,1952,1784,2455]], walk:true,
+    desc:'בריכה 3.2×4 מ׳ על במה מוגבהת, דק סינתטי, מיטות שיזוף ופרגולה', cam:[1415,2405,2.65], look:[1660,2080,1.1] },
   { id:'northbal',name:'מרפסת צפונית', rects:[[440,78,880,205]], desc:'' },
 ];
+
+// Raised pool deck (cm footprint, height m) and the stair that climbs east onto it.
+export const DECK = { r:[1363,1952,1784,2455], h:1.0, pool:[1464,1965,1772,2354], stair:[1222,2350,1363,2455], steps:5 };
+export function floorAt(x, y) {
+  const [a, b, c, d] = DECK.r, [sa, sb, sc, sd] = DECK.stair;
+  if (x >= a && x <= c && y >= b && y <= d) return DECK.h;
+  if (x >= sa && x <= sc && y >= sb - 6 && y <= sd) return Math.max(0, Math.min(DECK.h, (x - sa) / (sc - sa) * DECK.h + 0.1));
+  return 0;
+}
 
 // Facade openings (cm footprint), sill and head heights (m).
 export const OPENINGS = [

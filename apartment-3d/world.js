@@ -1,7 +1,7 @@
 // Architecture, furniture, terraces and surroundings. Plan units are cm; world units are metres.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { WALLS, FLOOR, ROOMS, TERRACES, OPENINGS, FILLERS, H } from './plan.js';
+import { WALLS, FLOOR, ROOMS, TERRACES, OPENINGS, FILLERS, H, DECK, floorAt } from './plan.js';
 import { GEN, rng } from './textures.js';
 
 export const OX = 840, OY = 1060;
@@ -585,17 +585,20 @@ export function buildWorld(scene, M, opts = {}) {
   put(B.wardrobe(2.65, 0.6), 795, 800, 'N');
   // en-suite
   {
-    tileWall(302, 625, 400, 628, M.bathWall); tileWall(302, 625, 305, 720, M.bathWall);
-    tileWall(400, 625, 565, 628); tileWall(562, 628, 565, 830); tileWall(302, 827, 565, 830); tileWall(302, 720, 305, 827);
-    boxCm(out.shell, 300, 718, 400, 720, 0, 2.1, glass, false); out.blockers.push([300, 715, 400, 722]);
-    const sh = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.01, 24), steel); sh.position.set(WX(350), H - 0.05, WZ(672)); out.ceiling.add(sh);
-    const vt = new THREE.Group(); vt.userData.size = [1.1, 0.48];
-    bx(vt, M.wood, 1.1, 0.4, 0.48, 0, 0.45); bx(vt, M.stone, 1.12, 0.03, 0.5, 0, 0.85);
+    // walk-in shower along the east wall, onyx on its three walls
+    tileWall(553, 628, 556, 827, M.bathWall); tileWall(480, 625, 556, 628, M.bathWall); tileWall(480, 827, 556, 830, M.bathWall);
+    tileWall(302, 625, 480, 628); tileWall(302, 827, 480, 830); tileWall(302, 628, 305, 827);
+    boxCm(out.shell, 478, 628, 480, 770, 0, 2.1, glass, false); out.blockers.push([474, 625, 560, 772]);
+    boxCm(out.shell, 482, 628, 553, 632, 0.004, 0.05, M.dark, false);
+    const sh = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.01, 24), steel); sh.position.set(WX(517), H - 0.05, WZ(700)); out.ceiling.add(sh);
+    boxCm(out.shell, 520, 640, 548, 652, 1.1, 1.35, M.dark, false); // niche
+    const vt = new THREE.Group(); vt.userData.size = [0.85, 0.48];
+    bx(vt, M.wood, 0.85, 0.4, 0.48, 0, 0.45); bx(vt, M.stone, 0.87, 0.03, 0.5, 0, 0.85);
     const basin = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.16, 0.12, 32), ceramic); basin.position.set(0, 0.94, 0.02); basin.scale.z = 0.8; vt.add(basin);
-    const mr = new THREE.Mesh(new RoundedBoxGeometry(0.9, 0.8, 0.02, 4, 0.1), mirror); mr.position.set(0, 1.6, -0.24); vt.add(mr);
-    bx(vt, led, 0.9, 0.006, 0.01, 0, 1.19, -0.22, false);
-    put(vt, 470, 805, 'N');
-    const wc = new THREE.Group(); wc.userData.size = [0.38, 0.55]; rb(wc, ceramic, 0.37, 0.3, 0.53, 0, 0.32, 0.02, 0.15); put(wc, 333, 780, 'E');
+    const mr = new THREE.Mesh(new RoundedBoxGeometry(0.75, 0.8, 0.02, 4, 0.1), mirror); mr.position.set(0, 1.6, -0.24); vt.add(mr);
+    bx(vt, led, 0.75, 0.006, 0.01, 0, 1.19, -0.22, false);
+    put(vt, 435, 805, 'N');
+    const wc = new THREE.Group(); wc.userData.size = [0.38, 0.55]; rb(wc, ceramic, 0.37, 0.3, 0.53, 0, 0.32, 0.02, 0.15); put(wc, 333, 752, 'E');
   }
   // bedroom 2
   {
@@ -610,16 +613,18 @@ export function buildWorld(scene, M, opts = {}) {
   put(B.wardrobe(1.15, 0.62), 1003, 799, 'N');
   // main bathroom
   {
-    tileWall(1400, 290, 1475, 293, M.bathWall); tileWall(1472, 290, 1475, 400, M.bathWall);
-    tileWall(1294, 290, 1400, 293); tileWall(1472, 400, 1475, 722); tileWall(1294, 719, 1475, 722); tileWall(1294, 293, 1297, 553);
-    boxCm(out.shell, 1398, 290, 1400, 400, 0, 2.1, glass, false); boxCm(out.shell, 1400, 398, 1440, 400, 0, 2.1, glass, false);
-    out.blockers.push([1396, 290, 1475, 402]);
+    tileWall(1294, 290, 1475, 293); tileWall(1472, 293, 1475, 648); tileWall(1294, 293, 1297, 553);
+    // shower across the far (south) end: onyx on three sides, glass screen with an open end
+    tileWall(1294, 719, 1475, 722, M.bathWall); tileWall(1472, 648, 1475, 719, M.bathWall); tileWall(1294, 648, 1297, 719, M.bathWall);
+    boxCm(out.shell, 1297, 646, 1420, 648, 0, 2.1, glass, false); out.blockers.push([1290, 642, 1480, 725]);
+    boxCm(out.shell, 1297, 700, 1472, 719, 0.004, 0.42, M.bathWall, false); // bench step
+    const sh = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.01, 24), steel); sh.position.set(WX(1385), H - 0.05, WZ(680)); out.ceiling.add(sh);
     const vt = new THREE.Group(); vt.userData.size = [1.0, 0.48];
     bx(vt, M.wood, 1.0, 0.4, 0.48, 0, 0.45); bx(vt, M.stone, 1.02, 0.03, 0.5, 0, 0.85);
     const basin = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.1, 0.36), ceramic); basin.position.set(0, 0.93, 0.02); vt.add(basin);
     const mr = new THREE.Mesh(new RoundedBoxGeometry(0.85, 0.85, 0.02, 4, 0.42), mirror); mr.position.set(0, 1.65, -0.24); vt.add(mr);
-    put(vt, 1450, 520, 'W');
-    const wc = new THREE.Group(); wc.userData.size = [0.38, 0.55]; rb(wc, ceramic, 0.37, 0.3, 0.53, 0, 0.32, 0.02, 0.15); put(wc, 1446, 640, 'W');
+    put(vt, 1450, 515, 'W');
+    const wc = new THREE.Group(); wc.userData.size = [0.38, 0.55]; rb(wc, ceramic, 0.37, 0.3, 0.53, 0, 0.32, 0.02, 0.15); put(wc, 1446, 605, 'W');
   }
   // guest WC
   {
@@ -630,40 +635,145 @@ export function buildWorld(scene, M, opts = {}) {
 
   // ================= TERRACES & BALCONIES =================
   {
-    const railing = (x0, y0, x1, y1) => {
-      boxCm(out.outdoor, x0, y0, x1, y1, 0, 1.1, glass, false);
-      const cap = boxCm(out.outdoor, x0 - 1, y0 - 1, x1 + 1, y1 + 1, 1.1, 1.13, frame, false);
-      out.blockers.push([x0 - 3, y0 - 3, x1 + 3, y1 + 3]);
-      return cap;
+    const texMat = (t, rep, opts = {}) => { t.map.repeat.set(1 / rep, 1 / rep); return new THREE.MeshStandardMaterial({ map: t.map, roughness: 0.8, ...opts }); };
+    const terrTile = texMat(GEN.tiles('#dcdad5', '#c9c7c2', '#bdbab4', 8, 2, 2, false), 1.2, { roughness: 0.75 });
+    const stoneClad = texMat(GEN.tiles('#ecebe7', '#c9d0d3', '#d2c2a8', 12, 2, 4, true), 1.2, { roughness: 0.6 });
+    const composite = texMat(GEN.planks('#8a8a86', '#a3a39e', 19, 8), 1.6, { roughness: 0.85 });
+    const poolTile = texMat(GEN.tiles('#2b7fb0', '#2b7fb0', '#a9cfe0', 13, 8, 8, false), 0.4, { roughness: 0.3, emissive: 0x1c6f9a, emissiveIntensity: 0 });
+    const water = new THREE.MeshPhysicalMaterial({ color: 0x5cc9dc, transparent: true, opacity: 0.6, roughness: 0.03, envMapIntensity: 1.8, depthWrite: false, emissive: 0x2aa6c8, emissiveIntensity: 0 });
+    const concrete = new THREE.MeshStandardMaterial({ color: 0x7d7a75, roughness: 0.95 });
+    const black = new THREE.MeshStandardMaterial({ color: 0x161616, roughness: 0.6, metalness: 0.3 });
+    out.extraMats.push(terrTile, stoneClad, composite, poolTile, water, concrete, black);
+    out.glow = [poolTile, water];
+    const O = out.outdoor;
+    const glassRail = (x0, y0, x1, y1, h0 = 0, block = true) => {
+      boxCm(O, x0, y0, x1, y1, h0 + 0.05, h0 + 1.1, glass, false);
+      boxCm(O, x0 - 1, y0 - 1, x1 + 1, y1 + 1, h0, h0 + 0.05, black, false);
+      boxCm(O, x0 - 1, y0 - 1, x1 + 1, y1 + 1, h0 + 1.08, h0 + 1.12, black, false);
+      if (block) out.blockers.push([x0 - 4, y0 - 4, x1 + 4, y1 + 4]);
     };
-    for (const t of TERRACES) for (const [x0, y0, x1, y1] of t.rects) {
-      boxCm(out.outdoor, x0, y0, x1, y1, -0.06, -0.005, M.deck, false).receiveShadow = true;
+    const [dx0, dy0, dx1, dy1] = DECK.r, [px0, py0, px1, py1] = DECK.pool, [sx0, sy0, sx1, sy1] = DECK.stair, DH = DECK.h;
+
+    // --- main terrace: large light-grey tiles, glass railing west & south
+    boxCm(O, 690, 1950, dx0, 2462, -0.06, -0.002, terrTile, false).receiveShadow = true;
+    boxCm(O, 662, 1950, 690, 2480, -0.06, 0.12, stoneClad, false); boxCm(O, 662, 2462, dx1 + 20, 2480, -0.06, 0.12, stoneClad, false);
+    glassRail(675, 1952, 679, 2468, 0.12); glassRail(679, 2468, dx0, 2472, 0.12);
+    // stone cladding on the facade above the sliding doors + roof parapet
+    boxCm(O, 669, 1953, 1420, 1956, 2.5, H + 0.55, stoneClad, false);
+
+    // --- raised pool deck: stone-clad body with a pool cut into it
+    for (const [a, b2, c, d] of [[dx0, dy0, px0, dy1], [px0, py1, dx1, dy1], [px0, dy0, dx1, py0], [px1, py0, dx1, py1]]) {
+      boxCm(O, a, b2, c, d, -0.06, DH - 0.04, stoneClad);
+      boxCm(O, a, b2, c, d, DH - 0.04, DH, composite).receiveShadow = true;
     }
-    // south terrace
-    railing(690, 2476, 1402, 2480); railing(686, 1952, 690, 2480); railing(1402, 1952, 1406, 2480);
-    // north balcony & west terrace (visual only)
-    railing(440, 76, 880, 80); railing(436, 76, 440, 205); railing(880, 76, 884, 205);
-    railing(230, 864, 234, 1140); railing(230, 1138, 664, 1142); railing(230, 862, 664, 866);
-    // lounge set
-    const lounge = new THREE.Group(); lounge.userData.size = [2.6, 0.9];
-    const s1 = B.sofa(2.6, 0.9, M.fabric, M.cabDark); lounge.add(s1); put(lounge, 1250, 2420, 'N');
-    const s2 = B.sofa(1.8, 0.9, M.fabric, M.fabric2); put(s2, 1350, 2215, 'W');
-    const tbl = new THREE.Group(); tbl.userData.size = [1.1, 0.7]; rb(tbl, M.wood, 1.1, 0.06, 0.7, 0, 0.34, 0, 0.03); cyl(tbl, M.dark, 0.25, 0.34, 0, 0, 0, 24); put(tbl, 1200, 2270, 'S');
-    for (const x of [820, 960]) {
+    // coping around the pool
+    boxCm(O, px0 - 6, py0 - 6, px1 + 6, py0, DH - 0.03, DH + 0.01, M.stone, false); boxCm(O, px0 - 6, py1, px1 + 6, py1 + 6, DH - 0.03, DH + 0.01, M.stone, false);
+    boxCm(O, px0 - 6, py0, px0, py1, DH - 0.03, DH + 0.01, M.stone, false); boxCm(O, px1, py0, px1 + 6, py1, DH - 0.03, DH + 0.01, M.stone, false);
+    // pool lining, steps + bench (as in the site photo), water
+    boxCm(O, px0, py0, px1, py1, -0.06, 0.0, poolTile, false);
+    boxCm(O, px0, py0, px0 + 1, py1, 0, DH - 0.03, poolTile, false); boxCm(O, px1 - 1, py0, px1, py1, 0, DH - 0.03, poolTile, false);
+    boxCm(O, px0, py0, px1, py0 + 1, 0, DH - 0.03, poolTile, false); boxCm(O, px0, py1 - 1, px1, py1, 0, DH - 0.03, poolTile, false);
+    for (let i = 0; i < 3; i++) boxCm(O, px0, py0 + 1, px0 + 35 * (3 - i), py0 + 95, 0, 0.24 * (i + 1), poolTile);
+    boxCm(O, px0 + 105, py0 + 1, px1 - 1, py0 + 42, 0, 0.48, poolTile);
+    const wat = boxCm(O, px0 + 1, py0 + 1, px1 - 1, py1 - 1, DH - 0.13, DH - 0.12, water, false); wat.castShadow = false; out.water = wat;
+    out.blockers.push([px0, py0, px1, py1]);
+    const poolL = new THREE.PointLight(0x58d2ff, 0, 5, 1.6); poolL.position.set(WX((px0 + px1) / 2), 0.4, WZ((py0 + py1) / 2)); poolL.userData.room = 'terrace'; scene.add(poolL); out.roomLights.push(poolL);
+    // glass railing on top of the deck (west edge above the grill wall, south edge)
+    glassRail(dx0 + 2, dy0, dx0 + 6, sy0 - 4, DH); glassRail(dx0, dy1 - 4, dx1, dy1, DH, false);
+    out.blockers.push([dx0 - 12, dy0, dx0 + 8, sy0 - 2]);
+    // tall stone walls enclosing the deck (east and north) — as in the photos
+    boxCm(O, dx1, 1900, dx1 + 22, 2480, -0.06, DH + 3.1, stoneClad); boxCm(O, 1420, 1930, dx1, dy0, -0.06, DH + 3.1, stoneClad);
+    out.blockers.push([dx1 - 4, 1900, dx1 + 30, 2480], [1420, 1925, dx1 + 30, dy0 + 4]);
+    // round black wall lights on the stone (photos)
+    for (const [x, y, f] of [[1560, dy0 + 1, 'S'], [1700, dy0 + 1, 'S'], [dx1 - 1, 2150, 'W'], [dx1 - 1, 2350, 'W'], [dx0 - 1, 2050, 'W'], [dx0 - 1, 2250, 'W']]) {
+      const lg = new THREE.Group(); const ring = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.018, 8, 24), black); lg.add(ring);
+      const disc = new THREE.Mesh(new THREE.CircleGeometry(0.1, 24), bulb); lg.add(disc);
+      lg.position.set(WX(x), f === 'W' && x === dx0 - 1 ? 0.62 : DH + 1.9, WZ(y)); lg.rotation.y = FACE[f]; O.add(lg);
+    }
+    // stair climbing east onto the deck, black railing on its north side
+    const n = DECK.steps, sw = (sx1 - sx0) / n;
+    for (let i = 0; i < n; i++) {
+      boxCm(O, sx0 + i * sw, sy0, sx1, sy1 - 8, -0.06, (i + 1) * DH / n - 0.03, stoneClad);
+      boxCm(O, sx0 + i * sw, sy0, sx0 + (i + 1) * sw + 1, sy1 - 8, (i + 1) * DH / n - 0.03, (i + 1) * DH / n, composite);
+    }
+    for (let x = sx0 + 6; x <= sx1; x += 14) { const hh = Math.min(DH, Math.ceil((x - sx0) / sw) * DH / n); boxCm(O, x, sy0 + 1, x + 1.6, sy0 + 3, hh, hh + 0.92, black, false); }
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(Math.hypot((sx1 - sx0) / 100, DH), 0.04, 0.04), black);
+    rail.position.set(WX((sx0 + sx1) / 2), DH / 2 + 0.95, WZ(sy0 + 2)); rail.rotation.z = Math.atan2(DH, (sx1 - sx0) / 100); O.add(rail);
+    out.blockers.push([sx0, sy0 - 8, sx1, sy0 + 4]);
+
+    // pergola: black steel beams over the pool deck
+    boxCm(O, dx0, dy0, dx0 + 16, 2370, DH + 2.35, DH + 2.7, black); boxCm(O, dx0, 2355, dx1, 2370, DH + 2.35, DH + 2.7, black);
+    boxCm(O, dx0 + 2, 2357, dx0 + 14, 2368, DH, DH + 2.35, black);
+    for (let y = dy0 + 25; y < 2355; y += 48) boxCm(O, dx0 + 16, y, dx1, y + 10, DH + 2.4, DH + 2.7, black);
+    // and three deep beams from the facade over the main terrace
+    for (const x of [860, 1060, 1260]) boxCm(O, x, 1956, x + 14, 2200, H + 0.1, H + 0.5, black);
+    boxCm(O, 840, 2190, 1290, 2205, H + 0.1, H + 0.5, black);
+
+    // --- BBQ corner against the deck wall
+    {
+      const bbq = new THREE.Group(); bbq.userData.size = [2.4, 0.66];
+      bx(bbq, concrete, 2.4, 0.86, 0.62, 0, 0); bx(bbq, M.stone, 2.44, 0.05, 0.66, 0, 0.86);
+      bx(bbq, steel, 0.8, 0.06, 0.52, -0.35, 0.91); const lid = bx(bbq, steel, 0.8, 0.22, 0.5, -0.35, 0.97, -0.02); lid.material = steel;
+      bx(bbq, black, 0.5, 0.025, 0.025, -0.35, 1.12, 0.25, false);
+      for (let i = 0; i < 4; i++) cyl(bbq, black, 0.018, 0.04, -0.6 + i * 0.17, 0.78, 0.315, 8).rotation.x = Math.PI / 2;
+      bx(bbq, steel, 0.42, 0.02, 0.36, 0.7, 0.9); cyl(bbq, steel, 0.012, 0.3, 0.7, 0.91, -0.22, 8);
+      for (let i = 0; i < 3; i++) bx(bbq, black, 0.008, 0.6, 0.01, -0.95 + i * 0.6, 0.12, 0.312, false);
+      put(bbq, dx0 - 33, 2105, 'W');
+      put(B.plant(1.1, 0.2), dx0 - 25, 1975, 'S');
+    }
+    // --- outdoor dining in front of the grill
+    {
+      const t = new THREE.Group(); t.userData.size = [2.0, 0.95];
+      rb(t, M.wood, 2.0, 0.05, 0.95, 0, 0.72, 0, 0.02); bx(t, black, 0.08, 0.72, 0.8, -0.85, 0); bx(t, black, 0.08, 0.72, 0.8, 0.85, 0);
+      put(t, 1110, 2085, 'E');
+      const chair = () => { const c = new THREE.Group(); c.userData.size = [0.5, 0.5]; rb(c, M.fabric2, 0.48, 0.07, 0.46, 0, 0.42, 0, 0.03); rb(c, M.fabric2, 0.48, 0.42, 0.06, 0, 0.45, -0.22, 0.03); bx(c, black, 0.44, 0.42, 0.4, 0, 0, 0); return c; };
+      for (const y of [1990, 2085, 2180]) { put(chair(), 1050, y, 'E'); put(chair(), 1170, y, 'W'); }
+      const lan = new THREE.Group(); cyl(lan, black, 0.09, 0.3, 0, 0, 0, 6); const lglass = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.2, 12), bulb); lglass.position.y = 0.15; lan.add(lglass); lan.position.y = 0.77; put(lan, 1110, 2085, 'S', false);
+    }
+    // --- lounge around a fire pit
+    {
+      const fx = 905, fy = 2265;
+      const pit = new THREE.Group(); pit.userData.size = [1.1, 1.1];
+      cyl(pit, concrete, 0.55, 0.36, 0, 0, 0, 40); cyl(pit, M.dark, 0.44, 0.02, 0, 0.36, 0, 40);
+      const rocks = new THREE.Mesh(new THREE.DodecahedronGeometry(0.06), black);
+      const ftex = GEN.flame(), flames = new THREE.Group();
+      for (let i = 0; i < 10; i++) {
+        const a = i / 10 * Math.PI * 2, r = 0.18 + (i % 3) * 0.06;
+        const rk = rocks.clone(); rk.position.set(Math.cos(a) * 0.3, 0.38, Math.sin(a) * 0.3); rk.rotation.set(a, a * 2, 0); pit.add(rk);
+        const f = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 0.42), new THREE.MeshBasicMaterial({ map: ftex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+        f.geometry.translate(0, 0.21, 0); f.position.set(Math.cos(a * 1.7) * r * 0.7, 0.37, Math.sin(a * 1.7) * r * 0.7); f.rotation.y = a; f.userData.ph = R() * 10; flames.add(f);
+      }
+      const coal = new THREE.Mesh(new THREE.CircleGeometry(0.32, 24), new THREE.MeshBasicMaterial({ color: 0xff6a20 })); coal.rotation.x = -Math.PI / 2; coal.position.y = 0.375; flames.add(coal);
+      pit.add(flames);
+      put(pit, fx, fy, 'S');
+      const pl = new THREE.PointLight(0xff8a3a, 0, 6, 1.6); pl.position.set(WX(fx), 0.9, WZ(fy)); scene.add(pl);
+      out.pit = { flames, light: pl };
+      put(B.rug(3.4, 2.6, false), fx - 10, fy + 10, 'S', false);
+      const s1 = B.sofa(3.0, 0.9, M.fabric, M.fabric2); put(s1, fx + 10, 2410, 'N');
+      const s2 = B.sofa(2.3, 0.9, M.fabric, M.fabric2); put(s2, 738, fy - 35, 'E');
+      put(B.tub(0.4, M.fabric2), 1075, 2200, 'W'); put(B.tub(0.4, M.fabric2), 1075, 2350, 'W');
+      const side = new THREE.Group(); side.userData.size = [0.45, 0.45]; cyl(side, M.wood, 0.22, 0.45, 0, 0, 0, 24); put(side, 745, 2410, 'S');
+      put(B.tree(2.3), 728, 1995, 'S'); put(B.tree(1.9), 1180, 2420, 'S'); put(B.plant(1.3, 0.24), 728, 2120, 'S');
+    }
+    // --- loungers on the pool deck
+    for (const y of [2050, 2245]) {
       const l = new THREE.Group(); l.userData.size = [0.7, 1.9];
-      bx(l, M.wood, 0.7, 0.3, 1.9, 0, 0.0); const back = rb(l, M.fabric, 0.66, 0.08, 0.7, 0, 0.32, -0.55, 0.03); back.rotation.x = 0.5; back.position.y = 0.55;
-      rb(l, M.fabric, 0.66, 0.08, 1.15, 0, 0.3, 0.35, 0.03);
-      put(l, x, 2360, 'S');
+      bx(l, black, 0.7, 0.28, 1.9, 0, 0.0); const back = rb(l, M.fabric, 0.66, 0.08, 0.7, 0, 0.3, -0.55, 0.03); back.rotation.x = 0.5; back.position.y = 0.53;
+      rb(l, M.fabric, 0.66, 0.08, 1.15, 0, 0.28, 0.35, 0.03);
+      l.position.y = DH; put(l, 1414, y, 'S');
     }
-    const umb = new THREE.Group(); cyl(umb, M.dark, 0.02, 2.3, 0, 0, 0, 8); const can = new THREE.Mesh(new THREE.ConeGeometry(1.4, 0.4, 8, 1, true), new THREE.MeshStandardMaterial({ color: 0xefe9de, side: THREE.DoubleSide, roughness: 0.9 })); can.position.y = 2.2; can.castShadow = true; umb.add(can); put(umb, 890, 2240, 'S', false);
-    put(B.tree(2.4), 730, 2000, 'S'); put(B.tree(2.0), 1360, 2010, 'S'); put(B.tree(2.2), 730, 2430, 'S');
-    put(B.tree(1.8), 300, 1100, 'S', false); put(B.tree(1.6), 620, 900, 'S', false);
-    // string lights over the terrace
-    const pts = []; for (let i = 0; i <= 24; i++) { const t = i / 24; pts.push(new THREE.Vector3(WX(700 + t * 690), 2.4 - Math.sin(t * Math.PI) * 0.35, WZ(2470 - t * 40))); }
-    for (let i = 0; i < pts.length; i += 2) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 8), bulb); b.position.copy(pts[i]); out.outdoor.add(b); }
-    const wire = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.004, 4), frame); out.outdoor.add(wire);
-    for (const x of [700, 1390]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 2.4, 6), frame); p.position.set(WX(x), 1.2, WZ(x === 700 ? 2470 : 2430)); out.outdoor.add(p); }
-    const tl = new THREE.PointLight(0xffc27a, 0, 8, 1.6); tl.position.set(WX(1050), 2.2, WZ(2300)); tl.userData.room = 'terrace'; scene.add(tl); out.roomLights.push(tl);
+    { const p = B.plant(1.2, 0.22); p.position.y = DH; put(p, 1740, 2410, 'S'); }
+
+    // north balcony (visual only)
+    boxCm(O, 440, 80, 880, 205, -0.06, -0.005, terrTile, false);
+    glassRail(440, 76, 880, 80, 0, false); glassRail(436, 76, 440, 205, 0, false); glassRail(880, 76, 884, 205, 0, false);
+
+    // string lights zig-zagging between the pergola beams and the railing
+    const pts = []; for (let i = 0; i <= 30; i++) { const t = i / 30; pts.push(new THREE.Vector3(WX(700 + t * 500), 2.55 - Math.sin(t * Math.PI) * 0.3, WZ(2450 - Math.sin(t * Math.PI * 3) * 40))); }
+    for (let i = 0; i < pts.length; i += 2) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 8), bulb); b.position.copy(pts[i]); O.add(b); }
+    O.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 60, 0.004, 4), frame));
+    for (const x of [700, 1200]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 2.55, 6), frame); p.position.set(WX(x), 1.27, WZ(2455)); O.add(p); }
+    const tl = new THREE.PointLight(0xffc27a, 0, 9, 1.6); tl.position.set(WX(1000), 2.3, WZ(2250)); tl.userData.room = 'terrace'; scene.add(tl); out.roomLights.push(tl);
   }
   return out;
 }
@@ -676,7 +786,7 @@ export function buildSurroundings(scene) {
   const win = GEN.windows('#d9d4cc', '#5f7480', 101);
   win.map.repeat.set(3, 8); win.emissive.repeat.set(3, 8);
   const towerMat = new THREE.MeshStandardMaterial({ map: win.map, emissiveMap: win.emissive, emissive: 0xffffff, emissiveIntensity: 0, roughness: 0.7 });
-  const slabTop = new THREE.MeshStandardMaterial({ color: 0xcfcbc4, roughness: 0.95 });
+  const slabTop = new THREE.MeshStandardMaterial({ color: 0x8e8a83, roughness: 0.95 });
   const tower = new THREE.Mesh(new THREE.BoxGeometry(22, -FLOOR_Y - 0.36, 30), [towerMat, towerMat, slabTop, slabTop, towerMat, towerMat]);
   tower.position.set(2.8, FLOOR_Y / 2 - 0.18, 1.0); tower.receiveShadow = true; scene.add(tower);
   env.towerMat = towerMat;
@@ -746,4 +856,4 @@ export function buildSurroundings(scene) {
   return env;
 }
 
-export { ROOMS, TERRACES, FLOOR, WALLS, H };
+export { ROOMS, TERRACES, FLOOR, WALLS, H, DECK, floorAt };

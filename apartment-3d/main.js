@@ -7,7 +7,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { STYLES, createMaterials, applyStyle } from './styles.js';
-import { buildWorld, buildSurroundings, WX, WZ, ROOMS, TERRACES, FLOOR, WALLS, H } from './world.js';
+import { buildWorld, buildSurroundings, WX, WZ, ROOMS, TERRACES, FLOOR, WALLS, H, floorAt } from './world.js';
 import { GEN } from './textures.js';
 
 const $ = (s) => document.querySelector(s);
@@ -91,7 +91,7 @@ $('#areaChip').innerHTML = `<b>${interiorArea.toFixed(0)}</b> מ״ר פנים ·
 function roomAt(x, y) { return ALL.find((r) => r.rects.some(([a, b, c, d]) => x >= a && x <= c && y >= b && y <= d)); }
 
 // ---------------- collision: distance field on a 5 cm grid ----------------
-const G = { x0: 150, y0: 0, s: 5, w: 300, h: 520 };
+const G = { x0: 150, y0: 0, s: 5, w: 340, h: 520 };
 const dist = new Float32Array(G.w * G.h);
 (function buildGrid() {
   const c = document.createElement('canvas'); c.width = G.w; c.height = G.h;
@@ -99,7 +99,7 @@ const dist = new Float32Array(G.w * G.h);
   const tx = (x) => (x - G.x0) / G.s, ty = (y) => (y - G.y0) / G.s;
   ctx.fillStyle = '#000'; ctx.fillRect(0, 0, G.w, G.h);
   ctx.fillStyle = '#fff'; ctx.beginPath(); FLOOR.forEach(([x, y], i) => (i ? ctx.lineTo : ctx.moveTo).call(ctx, tx(x), ty(y))); ctx.fill();
-  for (const t of TERRACES) if (t.id === 'terrace') for (const [a, b, cc, d] of t.rects) ctx.fillRect(tx(a), ty(b - 10), (cc - a) / G.s, (d - b + 10) / G.s);
+  for (const t of TERRACES) if (t.walk) for (const [a, b, cc, d] of t.rects) ctx.fillRect(tx(a), ty(b - 10), (cc - a) / G.s, (d - b + 10) / G.s);
   ctx.fillStyle = '#000';
   for (const [ext, holes] of WALLS) { ctx.beginPath(); for (const ring of [ext, ...holes]) { ring.forEach(([x, y], i) => (i ? ctx.lineTo : ctx.moveTo).call(ctx, tx(x), ty(y))); ctx.closePath(); } ctx.fill('evenodd'); }
   for (const [a, b, cc, d] of world.blockers) ctx.fillRect(tx(a), ty(b), (cc - a) / G.s, (d - b) / G.s);
@@ -231,6 +231,7 @@ function applyLights() {
   for (const l of world.roomLights) l.intensity = lv * (l.userData.room === 'terrace' ? 6 : 6.5);
   world.led.emissiveIntensity = 0.25 + lv * 2.6;
   world.bulb.emissiveIntensity = 0.3 + lv * 3.2;
+  if (world.glow) { world.glow[0].emissiveIntensity = lv * 0.55; world.glow[1].emissiveIntensity = lv * 0.35; }
   $('#lightsBtn').classList.toggle('on', lv > 0.5);
 }
 
@@ -254,7 +255,7 @@ function flyTo(pos, look, dur = 1.6, done) {
   const q1 = new THREE.Quaternion().setFromRotationMatrix(m);
   flight = { t: 0, dur, p0, p1: pos.clone(), q0, q1, done };
 }
-function eyeOf(x, y) { return new THREE.Vector3(WX(x), 1.62, WZ(y)); }
+function eyeOf(x, y) { return new THREE.Vector3(WX(x), 1.62 + floorAt(x, y), WZ(y)); }
 
 function enterWalk(x, y, look) {
   [x, y] = nearestFree(x, y, 25);
@@ -274,7 +275,7 @@ function enterTop() {
   setMode('topfly'); setShell(true);
   const tgt = new THREE.Vector3(WX(880), 0, WZ(1300));
   orbit.target.copy(tgt);
-  flyTo(new THREE.Vector3(WX(1250), 24, WZ(2350)), tgt, 2.0, () => { setMode('top'); orbit.enabled = true; orbit.update(); });
+  flyTo(new THREE.Vector3(WX(1320), 23, WZ(2400)), tgt, 2.0, () => { setMode('top'); orbit.enabled = true; orbit.update(); });
 }
 function setMode(m) {
   mode = m;
@@ -337,6 +338,7 @@ const ray = new THREE.Raycaster(), floorPlane = new THREE.Plane(new THREE.Vector
 let autoPath = null;
 function tapToWalk(cx, cy) {
   ray.setFromCamera(new THREE.Vector2(cx / innerWidth * 2 - 1, -cy / innerHeight * 2 + 1), camera);
+  floorPlane.constant = -floorAt(player.x, player.y);
   const hit = new THREE.Vector3(); if (!ray.ray.intersectPlane(floorPlane, hit)) return;
   if (hit.distanceTo(camera.position) > 14) return;
   const target = nearestFree(...cmOf(hit), 25);
@@ -397,7 +399,8 @@ function updateWalk(dt) {
     player.yaw += d * Math.min(1, dt * 3); player.bob += dt * 8.5;
     if (autoPath.t >= 1) autoPath = null;
   }
-  camera.position.set(WX(player.x), 1.62 + Math.sin(player.bob) * 0.018, WZ(player.y));
+  player.fy = lerp(player.fy ?? floorAt(player.x, player.y), floorAt(player.x, player.y), 1 - Math.exp(-dt * 9));
+  camera.position.set(WX(player.x), 1.62 + player.fy + Math.sin(player.bob) * 0.018, WZ(player.y));
   camera.rotation.set(player.pitch, player.yaw, 0, 'YXZ');
   const r = roomAt(player.x, player.y);
   if (r && r !== lastRoom && !r.skip) toast(r);
@@ -411,7 +414,7 @@ function toast(r) {
 }
 
 // ---------------- virtual tour ----------------
-const TOUR = [...ROOMS.filter((r) => !r.skip), TERRACES[0]];
+const TOUR = [...ROOMS.filter((r) => !r.skip), ...TERRACES.filter((t) => t.walk)];
 const tour = { i: -1, phase: 'idle', t: 0, curve: null, len: 1, paused: false, lookFrom: new THREE.Vector3(), lookTo: new THREE.Vector3(), dwell: 6.5 };
 function startTour(i = 0) {
   setMode('tour'); setShell(false); autoPath = null;
@@ -641,7 +644,7 @@ addEventListener('keydown', (e) => { if (!$('#lightbox').classList.contains('sho
 
 // ---------------- intro ----------------
 function introSVG() {
-  const [x0, y0, x1, y1] = [200, 150, 1540, 1980];
+  const [x0, y0, x1, y1] = [200, 150, 1800, 1980];
   const paths = WALLS.map(([ext, holes]) => [ext, ...holes].map((r) => 'M' + r.map(([x, y]) => `${(x - x0).toFixed(0)},${(y - y0).toFixed(0)}`).join('L') + 'Z').join('')).join('');
   const outline = 'M' + FLOOR.map(([x, y]) => `${x - x0},${y - y0}`).join('L') + 'Z';
   const terr = TERRACES.map((t) => t.rects.map(([a, b, c, d]) => `M${a - x0},${b - y0}H${c - x0}V${d - y0}H${a - x0}Z`).join('')).join('');
@@ -711,6 +714,11 @@ function frame() {
     world.fire.flames.children.forEach((f) => { if (!f.userData.ph) return; const p = f.userData.ph + elapsed * 7; f.scale.set(0.8 + Math.sin(p * 1.3) * 0.15, 0.7 + Math.sin(p) * 0.25 + Math.sin(p * 2.7) * 0.12, 1); });
     world.fire.light.intensity = (0.6 + lightLevel * 1.6) * (0.85 + Math.sin(elapsed * 13) * 0.08 + Math.sin(elapsed * 7.3) * 0.07);
   }
+  if (world.pit) {
+    world.pit.flames.children.forEach((f) => { if (!f.userData.ph) return; const p = f.userData.ph + elapsed * 6; f.scale.set(0.8 + Math.sin(p * 1.3) * 0.18, 0.65 + Math.sin(p) * 0.3 + Math.sin(p * 2.7) * 0.12, 1); });
+    world.pit.light.intensity = (1.2 + lightLevel * 5) * (0.85 + Math.sin(elapsed * 11) * 0.09 + Math.sin(elapsed * 6.1) * 0.07);
+  }
+  if (world.water) world.water.position.y = 0.875 + Math.sin(elapsed * 1.3) * 0.003;
   for (const c of world.curtains) {
     const pos = c.geometry.attributes.position, b = c.userData.base, w = c.userData.w;
     for (let i = 0; i < pos.count; i++) {
