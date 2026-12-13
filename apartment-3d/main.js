@@ -30,7 +30,7 @@ renderer.localClippingEnabled = true;
 $('#stage').appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(MOBILE ? 72 : 62, innerWidth / innerHeight, 0.05, 12000);
+const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.05, 12000);
 camera.rotation.order = 'YXZ';
 
 const pmrem = new THREE.PMREMGenerator(renderer);
@@ -77,12 +77,20 @@ const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight 
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
 function setDPR(v) { DPR = v; renderer.setPixelRatio(v); composer.setPixelRatio(v); resize(); }
+// Keep a natural horizontal field of view on every screen: on a portrait phone a fixed
+// vertical FOV gives a ~37° slit that makes the rooms feel far smaller than they are.
+let fovOverride = 0;
+function fitFov() {
+  const a = innerWidth / innerHeight, base = 62, hMin = 78;
+  const v = 2 * Math.atan(Math.tan(hMin * Math.PI / 360) / a) * 180 / Math.PI;
+  camera.fov = fovOverride || Math.min(100, Math.max(base, v));
+}
 function resize() {
-  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  camera.aspect = innerWidth / innerHeight; fitFov(); camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight);
   bloom.resolution.set(innerWidth / 2, innerHeight / 2);
 }
-addEventListener('resize', resize);
+addEventListener('resize', resize); fitFov(); camera.updateProjectionMatrix();
 
 // ---------------- areas ----------------
 const areaOf = (r) => r.rects.reduce((s, [a, b, c, d]) => s + (c - a) * (d - b) / 1e4, 0);
@@ -90,7 +98,7 @@ const ALL = [...ROOMS, ...TERRACES];
 ALL.forEach((r) => { r.area = areaOf(r); });
 const interiorArea = ROOMS.reduce((s, r) => s + r.area, 0);
 const terraceArea = TERRACES.reduce((s, r) => s + r.area, 0);
-$('#areaChip').innerHTML = `<b>140</b> מ״ר פנים · <b>60</b> מ״ר מרפסות`;
+$('#areaChip').innerHTML = `<b>160</b> מ״ר פנים · <b>60</b> מ״ר מרפסות`;
 function roomAt(x, y) { return ALL.find((r) => r.rects.some(([a, b, c, d]) => x >= a && x <= c && y >= b && y <= d)); }
 
 // ---------------- collision: distance field on a 5 cm grid ----------------
@@ -698,7 +706,7 @@ function introSVG() {
   $('#introPlan').innerHTML = `<svg viewBox="-20 -120 ${x1 - x0 + 40} ${2500 - y0 + 140}"><path class="o" d="${terr}"/><path class="o" d="${outline}"/><path d="${paths}"/></svg>`;
 }
 if ($('#introPlan')) introSVG();
-$('#iIn').textContent = '140'; $('#iOut').textContent = '60'; $('#iRooms').textContent = ROOMS.length;
+$('#iIn').textContent = '160'; $('#iOut').textContent = '60'; $('#iRooms').textContent = ROOMS.length;
 let intro = null;
 $('#enterBtn').onclick = () => {
   if (!$('#intro').classList.contains('ready')) { window.__wantEnter = true; $('#intro').classList.add('waiting'); return; }
@@ -732,7 +740,7 @@ window.__view = (o) => {
   $('#intro').style.display = 'none'; if (intro) { intro = null; world.pops.forEach((g) => g.userData.s0 && g.scale.copy(g.userData.s0)); }
   if (o.top) { setShell(true); shellScale = CUT / H; setMode(o.hud ? 'top' : 'capture'); camera.position.set(...o.pos); orbit.target.set(...o.look); camera.lookAt(orbit.target); if (o.hud) orbit.update(); }
   else { setShell(false); shellScale = 1; setMode('capture'); camera.position.set(WX(o.cam[0]), o.cam[2], WZ(o.cam[1])); camera.lookAt(WX(o.look[0]), o.look[2], WZ(o.look[1])); }
-  if (o.fov) { camera.fov = o.fov; camera.updateProjectionMatrix(); }
+  if (o.fov) { fovOverride = o.fov; camera.fov = o.fov; camera.updateProjectionMatrix(); }
 };
 window.__rooms = ALL;
 
